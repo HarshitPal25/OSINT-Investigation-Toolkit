@@ -41,6 +41,13 @@ from osint_toolkit.modules.metadata import (
     render_file_summary,
     validate_file_path,
 )
+from osint_toolkit.reporting import (
+    compute_json_report_sha256,
+    render_json_report,
+    resolve_report_output_path,
+    write_html_report,
+    write_json_report,
+)
 from osint_toolkit.storage.repository import InvestigationRepository
 
 
@@ -49,6 +56,13 @@ class GeoProviderChoice(StrEnum):
 
     IP_API = "ip-api"
     IPWHO_IS = "ipwho.is"
+
+
+class ReportFormat(StrEnum):
+    """Supported export formats for `osint report`."""
+
+    HTML = "html"
+    JSON = "json"
 
 app = typer.Typer(
     name="osint",
@@ -105,6 +119,33 @@ def _render_notable_findings(console: Console, notable: list[NotableFinding]) ->
     for item in notable:
         table.add_row(item.severity.value.upper(), item.title, item.explanation)
     console.print(table)
+
+
+def _export_runtime_reports(
+    console: Console,
+    investigation: Investigation,
+    *,
+    html_out: Path | None,
+    json_out: Path | None,
+    save_default_reports: bool,
+) -> None:
+    write_json = json_out is not None or save_default_reports
+    write_html = html_out is not None or save_default_reports
+    if not write_json and not write_html:
+        return
+
+    json_sha: str | None = None
+    if write_json:
+        resolved_json = resolve_report_output_path(json_out, investigation.target, "json")
+        _, json_sha = write_json_report(investigation, resolved_json)
+        console.print(f"[green]JSON report:[/green] {resolved_json}")
+
+    if write_html:
+        if json_sha is None:
+            json_sha = compute_json_report_sha256(render_json_report(investigation))
+        resolved_html = resolve_report_output_path(html_out, investigation.target, "html")
+        write_html_report(investigation, resolved_html, json_sha256=json_sha)
+        console.print(f"[green]HTML report:[/green] {resolved_html}")
 
 
 def _render_investigation_tables(console: Console, investigation: Investigation) -> None:
@@ -192,6 +233,27 @@ def domain(
             help="Pivot depth: 1 resolves A/AAAA IPs (default), 0 disables pivoting.",
         ),
     ] = 1,
+    html: Annotated[
+        Path | None,
+        typer.Option(
+            "--html",
+            help="Write a self-contained HTML report to this path.",
+        ),
+    ] = None,
+    json_out: Annotated[
+        Path | None,
+        typer.Option(
+            "--json",
+            help="Write a JSON report to this path.",
+        ),
+    ] = None,
+    reports: Annotated[
+        bool,
+        typer.Option(
+            "--reports",
+            help="Write both HTML and JSON reports to reports/<target>-<timestamp>.*",
+        ),
+    ] = False,
 ) -> None:
     """Investigate a domain name using passive OSINT sources."""
     console = Console()
@@ -232,6 +294,13 @@ def domain(
 
     _render_investigation_tables(console, investigation)
     console.print(f"\n[green]Saved as investigation #{investigation.id}[/green]")
+    _export_runtime_reports(
+        console,
+        investigation,
+        html_out=html,
+        json_out=json_out,
+        save_default_reports=reports,
+    )
 
     if any(res.status != ModuleStatus.OK for res in investigation.results):
         raise typer.Exit(code=1)
@@ -255,6 +324,27 @@ def ip(
         typer.Option(
             "--cache/--no-cache",
             help="Use the 1-hour on-disk HTTP cache.",
+        ),
+    ] = False,
+    html: Annotated[
+        Path | None,
+        typer.Option(
+            "--html",
+            help="Write a self-contained HTML report to this path.",
+        ),
+    ] = None,
+    json_out: Annotated[
+        Path | None,
+        typer.Option(
+            "--json",
+            help="Write a JSON report to this path.",
+        ),
+    ] = None,
+    reports: Annotated[
+        bool,
+        typer.Option(
+            "--reports",
+            help="Write both HTML and JSON reports to reports/<target>-<timestamp>.*",
         ),
     ] = False,
 ) -> None:
@@ -288,6 +378,13 @@ def ip(
 
     _render_investigation_tables(console, investigation)
     console.print(f"\n[green]Saved as investigation #{investigation.id}[/green]")
+    _export_runtime_reports(
+        console,
+        investigation,
+        html_out=html,
+        json_out=json_out,
+        save_default_reports=reports,
+    )
 
     if any(res.status != ModuleStatus.OK for res in investigation.results):
         raise typer.Exit(code=1)
@@ -299,6 +396,27 @@ def file(
         Path,
         typer.Argument(help="Path to the image, PDF, or Office file to inspect."),
     ],
+    html: Annotated[
+        Path | None,
+        typer.Option(
+            "--html",
+            help="Write a self-contained HTML report to this path.",
+        ),
+    ] = None,
+    json_out: Annotated[
+        Path | None,
+        typer.Option(
+            "--json",
+            help="Write a JSON report to this path.",
+        ),
+    ] = None,
+    reports: Annotated[
+        bool,
+        typer.Option(
+            "--reports",
+            help="Write both HTML and JSON reports to reports/<target>-<timestamp>.*",
+        ),
+    ] = False,
 ) -> None:
     """Extract offline metadata from a local file."""
     console = Console()
@@ -325,6 +443,13 @@ def file(
 
     _render_investigation_tables(console, investigation)
     console.print(f"\n[green]Saved as investigation #{investigation.id}[/green]")
+    _export_runtime_reports(
+        console,
+        investigation,
+        html_out=html,
+        json_out=json_out,
+        save_default_reports=reports,
+    )
 
     if any(res.status != ModuleStatus.OK for res in investigation.results):
         raise typer.Exit(code=1)
@@ -443,9 +568,44 @@ def show(
 @app.command()
 def report(
     investigation_id: Annotated[
-        int | None,
+        int,
         typer.Argument(help="ID of the saved investigation to export."),
+    ],
+    report_format: Annotated[
+        ReportFormat,
+        typer.Option(
+            "--format",
+            "-f",
+            help="Report output format: html or json.",
+        ),
+    ] = ReportFormat.HTML,
+    output: Annotated[
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            help="Destination file path (defaults to reports/<target>-<UTC timestamp>.<ext>).",
+        ),
     ] = None,
 ) -> None:
-    """Export an investigation report."""
-    _not_implemented()
+    """Export a saved investigation as an HTML or JSON report."""
+    console = Console()
+    settings = get_settings()
+    investigation = InvestigationRepository(db_path=settings.db_path).get(investigation_id)
+
+    if investigation is None:
+        console.print(f"[red]Investigation #{investigation_id} not found.[/red]")
+        raise typer.Exit(code=2)
+
+    out_path = resolve_report_output_path(
+        output,
+        investigation.target,
+        report_format.value,
+    )
+    if report_format == ReportFormat.JSON:
+        write_json_report(investigation, out_path)
+        console.print(f"[green]JSON report written to[/green] {out_path}")
+    else:
+        json_sha = compute_json_report_sha256(render_json_report(investigation))
+        write_html_report(investigation, out_path, json_sha256=json_sha)
+        console.print(f"[green]HTML report written to[/green] {out_path}")

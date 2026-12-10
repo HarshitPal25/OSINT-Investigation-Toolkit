@@ -40,7 +40,7 @@ osint = "osint_toolkit.cli:app"
 where = ["src"]
 
 [tool.setuptools.package-data]
-osint_toolkit = ["modules/domain/*.json"]
+osint_toolkit = ["modules/domain/*.json", "reporting/templates/*.j2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

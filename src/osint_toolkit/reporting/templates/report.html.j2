@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OSINT Investigation Report — {{ report.target.value }}</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --high-bg: #fee2e2;
+      --high-fg: #991b1b;
+      --med-bg: #ffedd5;
+      --med-fg: #9a3412;
+      --low-bg: #fef9c3;
+      --low-fg: #854d0e;
+      --info-bg: #e0f2fe;
+      --info-fg: #075985;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header.report-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 17px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    h3 {
+      margin: 16px 0 8px 0;
+      font-size: 15px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-standard { background: var(--info-bg); color: var(--info-fg); }
+    .badge-passive-only { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-high { background: var(--high-bg); color: var(--high-fg); }
+    .badge-medium { background: var(--med-bg); color: var(--med-fg); }
+    .badge-low { background: var(--low-bg); color: var(--low-fg); }
+    .badge-info { background: var(--info-bg); color: var(--info-fg); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-partial { background: var(--low-bg); color: var(--low-fg); }
+    .badge-error { background: var(--high-bg); color: var(--high-fg); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      break-inside: avoid;
+    }
+
+    .card-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .card-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    section.panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      break-inside: avoid;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    pre.data-block {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 8px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .error-list {
+      margin: 8px 0;
+      padding: 10px 14px;
+      background: var(--high-bg);
+      color: var(--high-fg);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .error-list ul {
+      margin: 4px 0 0 18px;
+      padding: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    footer.report-footer {
+      margin-top: 24px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      break-inside: avoid;
+    }
+
+    @media print {
+      @page {
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 12px;
+      }
+      header.report-header,
+      .card,
+      section.panel,
+      footer.report-footer {
+        box-shadow: none;
+        border-color: #cbd5e1;
+      }
+      section.panel {
+        break-inside: auto;
+      }
+      tr, .card, header.report-header, footer.report-footer {
+        break-inside: avoid;
+      }
+      a {
+        color: #0f172a;
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="report-header">
+      <div class="header-top">
+        <h1>OSINT Report: {{ report.target.value }}</h1>
+        <span class="badge badge-{{ mode }}">{{ mode }}</span>
+      </div>
+      <div class="meta-row">
+        <span><strong>Target Type:</strong> {{ report.target.type.value }}</span>
+        {% if report.id is not none %}
+        <span><strong>Investigation ID:</strong> #{{ report.id }}</span>
+        {% endif %}
+        <span><strong>Started (UTC):</strong> {{ started_utc }}</span>
+        {% if finished_utc %}
+        <span><strong>Finished (UTC):</strong> {{ finished_utc }}</span>
+        {% endif %}
+        <span><strong>Tool Version:</strong> osint-toolkit {{ report.tool_version }}</span>
+      </div>
+    </header>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Modules Run</div>
+        <div class="card-value">{{ report.summary.modules_run }}</div>
+        <div class="card-sub">
+          OK: {{ report.summary.modules_ok }} · Partial: {{ report.summary.modules_partial }} · Error: {{ report.summary.modules_error }}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Findings</div>
+        <div class="card-value">{{ report.summary.total_findings }}</div>
+        <div class="card-sub">
+          Entities: {{ report.summary.total_entities }} · Relationships: {{ report.summary.total_relationships }}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Notable Findings</div>
+        <div class="card-value">{{ report.summary.notable_total }}</div>
+        <div class="card-sub">
+          High: {{ report.summary.notable_by_severity.high }} ·
+          Med: {{ report.summary.notable_by_severity.medium }} ·
+          Low: {{ report.summary.notable_by_severity.low }} ·
+          Info: {{ report.summary.notable_by_severity.info }}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Sources Cited</div>
+        <div class="card-value">{{ report.summary.total_sources }}</div>
+        <div class="card-sub">Schema v{{ report.schema_version }}</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Notable Findings</h2>
+      {% if notable_rows %}
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 100px;">Severity</th>
+            <th style="width: 240px;">Finding</th>
+            <th>Explanation</th>
+            <th style="width: 240px;">Evidence Source(s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in notable_rows %}
+          <tr>
+            <td><span class="badge badge-{{ item.severity }}">{{ item.severity }}</span></td>
+            <td><strong>{{ item.title }}</strong></td>
+            <td>{{ item.explanation }}</td>
+            <td>
+              {% if item.sources %}
+                {% for src in item.sources %}
+                  <div>
+                    {% if src.is_http %}
+                      <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer">{{ src.name }}</a>
+                    {% elif src.url %}
+                      <span>{{ src.name }} (<code>{{ src.url }}</code>)</span>
+                    {% else %}
+                      <span>{{ src.name }}</span>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              {% else %}
+                <span class="muted">-</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="muted">No notable findings were flagged for this investigation.</p>
+      {% endif %}
+    </section>
+
+    {% for mod in module_sections %}
+    <section class="panel">
+      <div class="header-top">
+        <h2 style="border-bottom: none; margin-bottom: 4px; padding-bottom: 0;">Module: {{ mod.name }}</h2>
+        <span class="badge badge-{{ mod.status }}">{{ mod.status }}</span>
+      </div>
+
+      {% if mod.errors %}
+      <div class="error-list">
+        <strong>Module Warnings / Errors:</strong>
+        <ul>
+          {% for err in mod.errors %}
+          <li>{{ err }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if mod.findings %}
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 150px;">Category</th>
+            <th style="width: 220px;">Title</th>
+            <th style="width: 90px;">Severity</th>
+            <th>Details</th>
+            <th style="width: 180px;">Sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in mod.findings %}
+          <tr>
+            <td><code>{{ f.category }}</code></td>
+            <td>{{ f.title }}</td>
+            <td><span class="badge badge-{{ f.severity }}">{{ f.severity }}</span></td>
+            <td>
+              {% if f.data_pretty %}
+              <pre class="data-block">{{ f.data_pretty }}</pre>
+              {% else %}
+              <span class="muted">-</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if f.sources %}
+                {% for src in f.sources %}
+                  <div>
+                    {% if src.is_http %}
+                      <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer">{{ src.name }}</a>
+                    {% elif src.url %}
+                      <span>{{ src.name }}</span>
+                    {% else %}
+                      <span>{{ src.name }}</span>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              {% else %}
+                <span class="muted">-</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="muted">No findings recorded for this module.</p>
+      {% endif %}
+    </section>
+    {% endfor %}
+
+    <section class="panel">
+      <h2>Entities by Type</h2>
+      {% if entity_groups %}
+        {% for entity_type, items in entity_groups.items() %}
+        <h3>{{ entity_type }} ({{ items | length }})</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 280px;">Value</th>
+              <th>Attributes</th>
+              <th style="width: 200px;">Sources</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ent in items %}
+            <tr>
+              <td><code>{{ ent.value }}</code></td>
+              <td>
+                {% if ent.attributes_pretty %}
+                <pre class="data-block">{{ ent.attributes_pretty }}</pre>
+                {% else %}
+                <span class="muted">-</span>
+                {% endif %}
+              </td>
+              <td>{{ ent.source_names }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endfor %}
+      {% else %}
+      <p class="muted">No entities extracted.</p>
+      {% endif %}
+    </section>
+
+    {% if report.relationships %}
+    <section class="panel">
+      <h2>Relationships</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th style="width: 180px;">Kind</th>
+            <th>Destination</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rel in report.relationships %}
+          <tr>
+            <td><code>{{ rel.source.type.value }}:{{ rel.source.value }}</code></td>
+            <td><strong>{{ rel.kind }}</strong></td>
+            <td><code>{{ rel.destination.type.value }}:{{ rel.destination.value }}</code></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endif %}
+
+    <section class="panel">
+      <h2>Sources Appendix</h2>
+      {% if sources_rows %}
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 220px;">Source Name</th>
+            <th>URL / Reference</th>
+            <th style="width: 220px;">Retrieved At (UTC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for src in sources_rows %}
+          <tr>
+            <td>{{ src.name }}</td>
+            <td>
+              {% if src.is_http %}
+                <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer">{{ src.url }}</a>
+              {% elif src.url %}
+                <code>{{ src.url }}</code>
+              {% else %}
+                <span class="muted">-</span>
+              {% endif %}
+            </td>
+            <td><code>{{ src.retrieved_at }}</code></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="muted">No external sources recorded.</p>
+      {% endif %}
+    </section>
+
+    <footer class="report-footer">
+      <div><strong>Authorization Notice:</strong> {{ authorization_notice }}</div>
+      <div style="margin-top: 6px;">
+        <strong>Matching JSON Report SHA-256:</strong> <code>{{ json_sha256 }}</code>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -28,17 +28,13 @@ def test_version_flag_prints_version() -> None:
 
 
 @pytest.mark.parametrize(
-    "args",
-    [
-        ["report"],
-        ["report", "1"],
-    ],
+    "command",
+    ["domain", "ip", "file", "history", "show", "report"],
 )
-def test_stub_commands_report_not_implemented(args: list[str]) -> None:
-    """Every stub command prints 'not implemented yet' and exits 0."""
-    result = runner.invoke(app, args)
+def test_subcommand_help_succeeds(command: str) -> None:
+    """Every CLI command renders its help output cleanly."""
+    result = runner.invoke(app, [command, "--help"])
     assert result.exit_code == 0
-    assert "not implemented yet" in result.stdout
 
 
 def test_verbose_flag_enables_debug_logging(caplog: pytest.LogCaptureFixture) -> None:
