@@ -30,9 +30,6 @@ def test_version_flag_prints_version() -> None:
 @pytest.mark.parametrize(
     "args",
     [
-        ["history"],
-        ["show"],
-        ["show", "1"],
         ["report"],
         ["report", "1"],
     ],

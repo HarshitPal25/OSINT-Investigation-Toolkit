@@ -725,7 +725,10 @@ def test_cli_domain_prints_rich_tables_and_passive_only_blocks_direct_contact(
             "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6"
         ).mock(return_value=httpx.Response(200, json=wayback_fixture))
 
-        result = runner.invoke(app, ["domain", "https://Example.COM/login", "--passive-only"])
+        result = runner.invoke(
+            app,
+            ["domain", "https://Example.COM/login", "--passive-only", "--depth", "0"],
+        )
 
     assert result.exit_code == 0
     for heading in (
@@ -781,7 +784,7 @@ def test_cli_domain_full_run_with_all_substeps(monkeypatch: pytest.MonkeyPatch) 
             "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6"
         ).mock(return_value=httpx.Response(200, json=wayback_fixture))
 
-        result = runner.invoke(app, ["domain", "example.com"])
+        result = runner.invoke(app, ["domain", "example.com", "--depth", "0"])
 
     assert result.exit_code == 0
     assert "Example Registrar, Inc." in result.stdout

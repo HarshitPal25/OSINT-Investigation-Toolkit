@@ -8,12 +8,22 @@ from typing import Annotated
 import typer
 from rich.console import Console
 from rich.logging import RichHandler
+from rich.table import Table
 
 from osint_toolkit import __version__
 from osint_toolkit.config import get_settings
+from osint_toolkit.engine.runner import run_investigation
 from osint_toolkit.http import HttpClient
-from osint_toolkit.models import ModuleStatus, Target, TargetType
-from osint_toolkit.modules.base import ModuleContext, registry
+from osint_toolkit.models import (
+    EntityType,
+    Investigation,
+    ModuleResult,
+    ModuleStatus,
+    NotableFinding,
+    Target,
+    TargetType,
+)
+from osint_toolkit.modules.base import ModuleContext
 from osint_toolkit.modules.domain.render import MODULE_ORDER as DOMAIN_MODULE_ORDER
 from osint_toolkit.modules.domain.render import render_domain_summary
 from osint_toolkit.modules.domain.validation import DomainValidationError, normalize_domain
@@ -31,6 +41,7 @@ from osint_toolkit.modules.metadata import (
     render_file_summary,
     validate_file_path,
 )
+from osint_toolkit.storage.repository import InvestigationRepository
 
 
 class GeoProviderChoice(StrEnum):
@@ -73,6 +84,44 @@ def _version_callback(value: bool) -> None:
 
 def _not_implemented() -> None:
     Console().print("not implemented yet")
+
+
+def _extract_ip_from_result(result: ModuleResult) -> str:
+    for entity in result.entities:
+        if entity.type == EntityType.IP:
+            return entity.value
+    return "unknown"
+
+
+def _render_notable_findings(console: Console, notable: list[NotableFinding]) -> None:
+    if not notable:
+        console.print("\n[bold]Notable Findings:[/bold] None")
+        return
+
+    table = Table(title="Notable Findings", show_header=True, header_style="bold yellow")
+    table.add_column("Severity", style="bold")
+    table.add_column("Finding")
+    table.add_column("Explanation")
+    for item in notable:
+        table.add_row(item.severity.value.upper(), item.title, item.explanation)
+    console.print(table)
+
+
+def _render_investigation_tables(console: Console, investigation: Investigation) -> None:
+    if investigation.target.type == TargetType.DOMAIN:
+        domain_results = [r for r in investigation.results if r.module != "ip"]
+        ip_results = [r for r in investigation.results if r.module == "ip"]
+        render_domain_summary(console, investigation.target.value, domain_results)
+        for ip_res in ip_results:
+            render_ip_summary(console, _extract_ip_from_result(ip_res), ip_res)
+    elif investigation.target.type == TargetType.IP:
+        for ip_res in investigation.results:
+            render_ip_summary(console, investigation.target.value, ip_res)
+    elif investigation.target.type == TargetType.FILE:
+        for file_res in investigation.results:
+            render_file_summary(console, Path(investigation.target.value), file_res)
+
+    _render_notable_findings(console, investigation.notable_findings)
 
 
 @app.callback()
@@ -134,6 +183,15 @@ def domain(
             help="Use the 1-hour on-disk HTTP cache.",
         ),
     ] = False,
+    depth: Annotated[
+        int,
+        typer.Option(
+            "--depth",
+            min=0,
+            max=1,
+            help="Pivot depth: 1 resolves A/AAAA IPs (default), 0 disables pivoting.",
+        ),
+    ] = 1,
 ) -> None:
     """Investigate a domain name using passive OSINT sources."""
     console = Console()
@@ -143,11 +201,15 @@ def domain(
         console.print(f"[red]Invalid domain:[/red] {exc}")
         raise typer.Exit(code=2) from exc
 
-    # Ensure all domain modules are imported and registered.
-    import osint_toolkit.modules.domain  # noqa: F401
-
     settings = get_settings()
     domain_target = Target(type=TargetType.DOMAIN, value=normalized)
+    flags = {
+        "passive_only": passive_only,
+        "resolve_subdomains": resolve_subdomains,
+        "allow_private": allow_private,
+        "cache": cache,
+        "depth": depth,
+    }
     with HttpClient(
         settings=settings,
         allow_private=allow_private,
@@ -160,11 +222,18 @@ def domain(
             allow_private=allow_private,
             resolve_subdomains=resolve_subdomains,
         )
-        results = [registry.run(name, domain_target, ctx) for name in DOMAIN_MODULE_ORDER]
+        investigation = run_investigation(
+            domain_target,
+            ctx,
+            depth=depth,
+            flags=flags,
+            module_names=DOMAIN_MODULE_ORDER,
+        )
 
-    render_domain_summary(console, normalized, results)
+    _render_investigation_tables(console, investigation)
+    console.print(f"\n[green]Saved as investigation #{investigation.id}[/green]")
 
-    if any(res.status != ModuleStatus.OK for res in results):
+    if any(res.status != ModuleStatus.OK for res in investigation.results):
         raise typer.Exit(code=1)
 
 
@@ -202,17 +271,25 @@ def ip(
     )
     settings = get_settings()
     ip_target = Target(type=TargetType.IP, value=normalized)
+    flags = {"geo_provider": geo_provider.value, "cache": cache}
     with HttpClient(settings=settings, use_cache=cache) as http_client:
         ctx = ModuleContext(
             settings=settings,
             http_client=http_client,
             passive_only=True,
         )
-        result = IpModule(geo_provider=provider).execute(ip_target, ctx)
+        investigation = run_investigation(
+            ip_target,
+            ctx,
+            depth=0,
+            flags=flags,
+            modules=[IpModule(geo_provider=provider)],
+        )
 
-    render_ip_summary(console, normalized, result)
+    _render_investigation_tables(console, investigation)
+    console.print(f"\n[green]Saved as investigation #{investigation.id}[/green]")
 
-    if result.status != ModuleStatus.OK:
+    if any(res.status != ModuleStatus.OK for res in investigation.results):
         raise typer.Exit(code=1)
 
 
@@ -239,29 +316,128 @@ def file(
             http_client=http_client,
             passive_only=True,
         )
-        result = MetadataModule().execute(file_target, ctx)
+        investigation = run_investigation(
+            file_target,
+            ctx,
+            depth=0,
+            modules=[MetadataModule()],
+        )
 
-    render_file_summary(console, resolved, result)
+    _render_investigation_tables(console, investigation)
+    console.print(f"\n[green]Saved as investigation #{investigation.id}[/green]")
 
-    if result.status != ModuleStatus.OK:
+    if any(res.status != ModuleStatus.OK for res in investigation.results):
         raise typer.Exit(code=1)
 
 
 @app.command()
-def history() -> None:
+def history(
+    limit: Annotated[
+        int,
+        typer.Option(
+            "--limit",
+            min=1,
+            max=500,
+            help="Maximum number of past investigations to display.",
+        ),
+    ] = 50,
+) -> None:
     """List saved investigations."""
-    _not_implemented()
+    console = Console()
+    settings = get_settings()
+    summaries = InvestigationRepository(db_path=settings.db_path).list_history(limit=limit)
+
+    if not summaries:
+        console.print("No saved investigations found.")
+        return
+
+    table = Table(title="Investigation History", show_header=True, header_style="bold cyan")
+    table.add_column("ID", justify="right", style="bold")
+    table.add_column("Target")
+    table.add_column("Type")
+    table.add_column("Date (UTC)")
+    table.add_column("Findings", justify="right")
+    table.add_column("Notable", justify="right")
+
+    for row in summaries:
+        table.add_row(
+            str(row.id),
+            row.target_value,
+            row.target_type.value,
+            row.started_at.strftime("%Y-%m-%d %H:%M:%SZ"),
+            str(row.finding_count),
+            str(row.notable_count),
+        )
+    console.print(table)
 
 
 @app.command()
 def show(
     investigation_id: Annotated[
-        int | None,
+        int,
         typer.Argument(help="ID of the saved investigation to display."),
-    ] = None,
+    ],
 ) -> None:
-    """Display a saved investigation."""
-    _not_implemented()
+    """Display a saved investigation in full."""
+    console = Console()
+    settings = get_settings()
+    investigation = InvestigationRepository(db_path=settings.db_path).get(investigation_id)
+
+    if investigation is None:
+        console.print(f"[red]Investigation #{investigation_id} not found.[/red]")
+        raise typer.Exit(code=2)
+
+    meta = Table(
+        title=f"Investigation #{investigation.id}",
+        show_header=True,
+        header_style="bold cyan",
+    )
+    meta.add_column("Field", style="bold")
+    meta.add_column("Value")
+    meta.add_row("Target", f"{investigation.target.value} ({investigation.target.type.value})")
+    meta.add_row("Started (UTC)", investigation.started_at.isoformat())
+    meta.add_row(
+        "Finished (UTC)",
+        investigation.finished_at.isoformat() if investigation.finished_at else "-",
+    )
+    meta.add_row(
+        "Flags",
+        ", ".join(f"{k}={v}" for k, v in investigation.flags.items()) or "-",
+    )
+    meta.add_row("Merged Findings", str(len(investigation.findings)))
+    meta.add_row("Entities", str(len(investigation.entities)))
+    meta.add_row("Relationships", str(len(investigation.relationships)))
+    meta.add_row("Notable Findings", str(len(investigation.notable_findings)))
+    console.print(meta)
+
+    _render_investigation_tables(console, investigation)
+
+    if investigation.entities:
+        ent_table = Table(title="Merged Entities", show_header=True, header_style="bold cyan")
+        ent_table.add_column("Type", style="bold")
+        ent_table.add_column("Value")
+        ent_table.add_column("Sources")
+        for ent in investigation.entities[:50]:
+            src_names = ", ".join(s.name for s in ent.sources) or "-"
+            ent_table.add_row(ent.type.value, ent.value, src_names)
+        if len(investigation.entities) > 50:
+            ent_table.add_row("...", f"+{len(investigation.entities) - 50} more", "")
+        console.print(ent_table)
+
+    if investigation.relationships:
+        rel_table = Table(title="Relationships", show_header=True, header_style="bold cyan")
+        rel_table.add_column("Source")
+        rel_table.add_column("Kind", style="bold")
+        rel_table.add_column("Destination")
+        for rel in investigation.relationships[:50]:
+            rel_table.add_row(
+                f"{rel.source.type.value}:{rel.source.value}",
+                rel.kind,
+                f"{rel.destination.type.value}:{rel.destination.value}",
+            )
+        if len(investigation.relationships) > 50:
+            rel_table.add_row("...", f"+{len(investigation.relationships) - 50} more", "")
+        console.print(rel_table)
 
 
 @app.command()

@@ -104,6 +104,17 @@ class Finding(BaseModel):
     data: dict[str, Any] = Field(default_factory=dict)
     severity: Severity = Severity.INFO
     sources: list[Source] = Field(default_factory=list)
+    fingerprint: str | None = None
+
+
+class NotableFinding(BaseModel):
+    """A high-signal insight derived from merged findings."""
+
+    rule_id: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    explanation: str = Field(min_length=1)
+    severity: Severity
+    sources: list[Source] = Field(default_factory=list)
 
 
 class Entity(BaseModel):
@@ -112,6 +123,7 @@ class Entity(BaseModel):
     type: EntityType
     value: str = Field(min_length=1)
     attributes: dict[str, Any] = Field(default_factory=dict)
+    sources: list[Source] = Field(default_factory=list)
 
 
 class Relationship(BaseModel):
@@ -150,11 +162,16 @@ class ModuleResult(BaseModel):
 class Investigation(BaseModel):
     """Top-level investigation record combining target, flags, and module results."""
 
+    id: int | None = None
     target: Target
     flags: dict[str, Any] = Field(default_factory=dict)
     started_at: datetime = Field(default_factory=utc_now)
     finished_at: datetime | None = None
     results: list[ModuleResult] = Field(default_factory=list)
+    findings: list[Finding] = Field(default_factory=list)
+    entities: list[Entity] = Field(default_factory=list)
+    relationships: list[Relationship] = Field(default_factory=list)
+    notable_findings: list[NotableFinding] = Field(default_factory=list)
 
     @field_validator("started_at")
     @classmethod
