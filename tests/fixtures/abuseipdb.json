@@ -1,0 +1,15 @@
+{
+  "data": {
+    "ipAddress": "1.1.1.1",
+    "isPublic": true,
+    "ipVersion": 4,
+    "isWhitelisted": true,
+    "abuseConfidenceScore": 0,
+    "countryCode": "AU",
+    "usageType": "Content Delivery Network",
+    "isp": "Cloudflare, Inc.",
+    "totalReports": 2,
+    "numDistinctUsers": 2,
+    "lastReportedAt": "2026-11-01T10:00:00+00:00"
+  }
+}

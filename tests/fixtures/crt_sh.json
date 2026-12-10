@@ -1,0 +1,32 @@
+[
+  {
+    "issuer_ca_id": 183267,
+    "issuer_name": "C=US, O=Let's Encrypt, CN=R3",
+    "common_name": "*.example.com",
+    "name_value": "*.example.com\nexample.com\nwww.example.com",
+    "id": 1001,
+    "entry_timestamp": "2024-01-15T10:00:00",
+    "not_before": "2024-01-15T09:00:00",
+    "not_after": "2024-04-14T09:00:00"
+  },
+  {
+    "issuer_ca_id": 183267,
+    "issuer_name": "C=US, O=Let's Encrypt, CN=R3",
+    "common_name": "api.example.com",
+    "name_value": "api.example.com\nWWW.EXAMPLE.COM.",
+    "id": 1002,
+    "entry_timestamp": "2025-06-20T12:30:00",
+    "not_before": "2025-06-20T11:30:00",
+    "not_after": "2025-09-18T11:30:00"
+  },
+  {
+    "issuer_ca_id": 183267,
+    "issuer_name": "C=US, O=Let's Encrypt, CN=R3",
+    "common_name": "dev.example.com",
+    "name_value": "*.dev.example.com\ndev.example.com\nunrelated.other.net",
+    "id": 1003,
+    "entry_timestamp": "2024-05-01T08:00:00",
+    "not_before": "2024-05-01T07:00:00",
+    "not_after": "2024-07-30T07:00:00"
+  }
+]

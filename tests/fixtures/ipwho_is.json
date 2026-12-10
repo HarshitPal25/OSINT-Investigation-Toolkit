@@ -1,0 +1,13 @@
+{
+  "ip": "1.1.1.1",
+  "success": true,
+  "country": "Australia",
+  "country_code": "AU",
+  "region": "Queensland",
+  "city": "Brisbane",
+  "connection": {
+    "asn": 13335,
+    "org": "Cloudflare, Inc.",
+    "isp": "Cloudflare, Inc."
+  }
+}

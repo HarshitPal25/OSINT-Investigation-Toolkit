@@ -1,0 +1,8 @@
+{
+  "ip": "1.1.1.1",
+  "ports": [53, 80, 443],
+  "cpes": ["cpe:/a:cloudflare:nginx"],
+  "hostnames": ["one.one.one.one"],
+  "tags": ["cloud", "cdn"],
+  "vulns": ["CVE-2024-0001"]
+}

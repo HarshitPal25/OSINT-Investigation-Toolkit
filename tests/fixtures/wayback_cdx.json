@@ -1,0 +1,7 @@
+[
+  ["urlkey", "timestamp", "original", "mimetype", "statuscode", "digest", "length"],
+  ["com,example)/", "20200310120000", "https://example.com/", "text/html", "200", "ABC1", "1256"],
+  ["com,example)/", "20200915083000", "https://example.com/", "text/html", "200", "ABC2", "1260"],
+  ["com,example)/", "20220105154500", "https://example.com/", "text/html", "200", "ABC3", "1300"],
+  ["com,example)/", "20241120181530", "https://example.com/", "text/html", "200", "ABC4", "1310"]
+]
