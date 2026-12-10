@@ -47,6 +47,7 @@ class EntityType(StrEnum):
     HOSTNAME = "hostname"
     PERSON = "person"
     SOFTWARE = "software"
+    DEVICE = "device"
     LOCATION = "location"
 
 

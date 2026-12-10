@@ -25,6 +25,12 @@ from osint_toolkit.modules.ip import (
     normalize_public_ip,
     render_ip_summary,
 )
+from osint_toolkit.modules.metadata import (
+    FileValidationError,
+    MetadataModule,
+    render_file_summary,
+    validate_file_path,
+)
 
 
 class GeoProviderChoice(StrEnum):
@@ -213,12 +219,32 @@ def ip(
 @app.command()
 def file(
     path: Annotated[
-        Path | None,
-        typer.Argument(help="Path to the file to inspect."),
-    ] = None,
+        Path,
+        typer.Argument(help="Path to the image, PDF, or Office file to inspect."),
+    ],
 ) -> None:
-    """Extract metadata from a local file."""
-    _not_implemented()
+    """Extract offline metadata from a local file."""
+    console = Console()
+    try:
+        resolved = validate_file_path(path)
+    except (FileValidationError, OSError) as exc:
+        console.print(f"[red]Invalid file:[/red] {exc}")
+        raise typer.Exit(code=2) from exc
+
+    settings = get_settings()
+    file_target = Target(type=TargetType.FILE, value=str(resolved))
+    with HttpClient(settings=settings) as http_client:
+        ctx = ModuleContext(
+            settings=settings,
+            http_client=http_client,
+            passive_only=True,
+        )
+        result = MetadataModule().execute(file_target, ctx)
+
+    render_file_summary(console, resolved, result)
+
+    if result.status != ModuleStatus.OK:
+        raise typer.Exit(code=1)
 
 
 @app.command()
