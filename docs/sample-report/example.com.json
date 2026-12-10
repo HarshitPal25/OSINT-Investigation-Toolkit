@@ -1,0 +1,5760 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.1.0",
+  "id": null,
+  "target": {
+    "type": "domain",
+    "value": "example.com"
+  },
+  "flags": {
+    "passive_only": false,
+    "depth": 1
+  },
+  "started_at": "2026-12-10T13:56:41.271215Z",
+  "finished_at": "2026-12-10T13:56:41.296614Z",
+  "run_metadata": {
+    "mode": "standard",
+    "flags": {
+      "passive_only": false,
+      "depth": 1
+    },
+    "started_at": "2026-12-10T13:56:41.271215+00:00",
+    "finished_at": "2026-12-10T13:56:41.296614+00:00"
+  },
+  "summary": {
+    "modules_run": 7,
+    "modules_ok": 7,
+    "modules_partial": 0,
+    "modules_error": 0,
+    "total_findings": 17,
+    "notable_total": 6,
+    "notable_by_severity": {
+      "info": 1,
+      "low": 4,
+      "medium": 1,
+      "high": 0
+    },
+    "total_entities": 26,
+    "total_relationships": 25,
+    "total_sources": 15
+  },
+  "notable_findings": [
+    {
+      "rule_id": "ip_cves",
+      "title": "1 CVE(s) observed in Shodan InternetDB",
+      "explanation": "InternetDB lists CVE ID(s) on investigated IP(s): CVE-2024-0001.",
+      "severity": "medium",
+      "sources": [
+        {
+          "name": "Shodan InternetDB",
+          "url": "https://internetdb.shodan.io/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290704Z"
+        }
+      ]
+    },
+    {
+      "rule_id": "tls_expiring_soon",
+      "title": "TLS certificate expires in 20 day(s)",
+      "explanation": "The TLS certificate expires within 20 day(s) (<= 30 days).",
+      "severity": "low",
+      "sources": [
+        {
+          "name": "TLS Certificate",
+          "url": "tls://example.com:443",
+          "retrieved_at": "2026-12-10T13:56:41.288520Z"
+        }
+      ]
+    },
+    {
+      "rule_id": "suspicious_subdomain",
+      "title": "1 subdomain(s) use internal/dev naming",
+      "explanation": "Subdomain(s) match sensitive/non-prod keywords: dev.example.com.",
+      "severity": "low",
+      "sources": [
+        {
+          "name": "crt.sh",
+          "url": "https://crt.sh/?q=%25.example.com&output=json",
+          "retrieved_at": "2026-12-10T13:56:41.272908Z"
+        }
+      ]
+    },
+    {
+      "rule_id": "missing_security_headers",
+      "title": "HSTS or CSP header missing",
+      "explanation": "Missing HTTP security header(s): Strict-Transport-Security, Content-Security-Policy.",
+      "severity": "low",
+      "sources": [
+        {
+          "name": "Web Homepage",
+          "url": "https://example.com/",
+          "retrieved_at": "2026-12-10T13:56:41.278264Z"
+        }
+      ]
+    },
+    {
+      "rule_id": "server_version_exposed",
+      "title": "Server header exposes software version",
+      "explanation": "HTTP Server header 'nginx/1.24.0' exposes a software version.",
+      "severity": "low",
+      "sources": [
+        {
+          "name": "Web Homepage",
+          "url": "https://example.com/",
+          "retrieved_at": "2026-12-10T13:56:41.278264Z"
+        }
+      ]
+    },
+    {
+      "rule_id": "security_txt_missing",
+      "title": "security.txt not published",
+      "explanation": "No /.well-known/security.txt vulnerability disclosure policy was found.",
+      "severity": "info",
+      "sources": [
+        {
+          "name": "security.txt",
+          "url": "https://example.com/.well-known/security.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278937Z"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "module": "domain.rdap",
+      "category": "registration",
+      "title": "Registration data for example.com",
+      "data": {
+        "registrar": "Example Registrar, Inc.",
+        "created": "1995-08-14T04:00:00+00:00",
+        "updated": "2024-08-14T07:01:34+00:00",
+        "expires": "2027-08-13T04:00:00+00:00",
+        "domain_age_days": 11441,
+        "status": [
+          "client delete prohibited",
+          "client transfer prohibited",
+          "client update prohibited"
+        ],
+        "nameservers": [
+          "a.iana-servers.net",
+          "b.iana-servers.net"
+        ],
+        "registrant": null
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/domain/example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272451Z"
+        }
+      ],
+      "fingerprint": "1ffe2b6ca4d8c2d4fc2f5ad7ec1e98d9e3e1f836b38cf90310f384a107d11500"
+    },
+    {
+      "module": "domain.dns",
+      "category": "dns_records",
+      "title": "DNS records for example.com",
+      "data": {
+        "records": {
+          "A": [
+            "1.1.1.1"
+          ],
+          "AAAA": [],
+          "MX": [
+            {
+              "preference": 10,
+              "exchange": "mx1.example.com"
+            },
+            {
+              "preference": 20,
+              "exchange": "mx2.example.com"
+            }
+          ],
+          "NS": [
+            "a.iana-servers.net",
+            "b.iana-servers.net"
+          ],
+          "TXT": [
+            "v=spf1 include:_spf.example.com ~all",
+            "google-site-verification=testtoken"
+          ],
+          "SOA": [
+            {
+              "mname": "ns.icann.org",
+              "rname": "noc.dns.icann.org",
+              "serial": 2024081401,
+              "refresh": 7200,
+              "retry": 3600,
+              "expire": 1209600,
+              "minimum": 3600
+            }
+          ],
+          "CNAME": [],
+          "CAA": [
+            {
+              "flags": 0,
+              "tag": "issue",
+              "value": "letsencrypt.org"
+            }
+          ]
+        },
+        "nxdomain": false
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "DNS",
+          "url": "dns://example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272839Z"
+        }
+      ],
+      "fingerprint": "ec2555e3c35bb525717321e3ac652439cd3dbe7b06c8f124d6d5be5c7336e617"
+    },
+    {
+      "module": "domain.dns",
+      "category": "spf",
+      "title": "SPF policy for example.com",
+      "data": {
+        "present": true,
+        "records": [
+          "v=spf1 include:_spf.example.com ~all"
+        ],
+        "all_mechanism": "~all",
+        "includes": [
+          "_spf.example.com"
+        ],
+        "redirect": null
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "DNS",
+          "url": "dns://example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272839Z"
+        }
+      ],
+      "fingerprint": "7cb5995371a30bb7a6bac02a4184e3b895ac1224b9d4f340ef07e26dae7e2909"
+    },
+    {
+      "module": "domain.dns",
+      "category": "dmarc",
+      "title": "DMARC policy for example.com",
+      "data": {
+        "present": true,
+        "records": [
+          "v=DMARC1; p=reject; sp=quarantine; pct=100; rua=mailto:dmarc@example.com"
+        ],
+        "policy": "reject",
+        "subdomain_policy": "quarantine",
+        "pct": 100,
+        "rua": [
+          "mailto:dmarc@example.com"
+        ],
+        "ruf": []
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "DNS",
+          "url": "dns://_dmarc.example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272847Z"
+        }
+      ],
+      "fingerprint": "69a20b4175c832699afd5bab1f1d0f4575e5b2ff7811de6764103d2c9734e9bd"
+    },
+    {
+      "module": "domain.subdomains",
+      "category": "subdomains",
+      "title": "Discovered 3 subdomain(s) in CT logs",
+      "data": {
+        "count": 3,
+        "subdomains": [
+          {
+            "name": "api.example.com",
+            "first_seen": "2025-06-20T12:30:00+00:00",
+            "last_seen": "2025-06-20T12:30:00+00:00"
+          },
+          {
+            "name": "dev.example.com",
+            "first_seen": "2024-05-01T08:00:00+00:00",
+            "last_seen": "2024-05-01T08:00:00+00:00"
+          },
+          {
+            "name": "www.example.com",
+            "first_seen": "2024-01-15T10:00:00+00:00",
+            "last_seen": "2025-06-20T12:30:00+00:00"
+          }
+        ],
+        "resolved": false
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "crt.sh",
+          "url": "https://crt.sh/?q=%25.example.com&output=json",
+          "retrieved_at": "2026-12-10T13:56:41.272908Z"
+        }
+      ],
+      "fingerprint": "8cd06bb0f3ac19efe8a244f088e4ff5355ef871a7b157187aab4ee96bfd358d1"
+    },
+    {
+      "module": "domain.tls",
+      "category": "tls_certificate",
+      "title": "TLS certificate for example.com",
+      "data": {
+        "subject": {
+          "common_name": "example.com",
+          "organization": "Example Org"
+        },
+        "subject_rfc4514": "CN=example.com,O=Example Org",
+        "issuer": {
+          "common_name": "R3",
+          "organization": "Let's Encrypt"
+        },
+        "issuer_rfc4514": "CN=R3,O=Let's Encrypt",
+        "san": [
+          "example.com",
+          "portal.example.com"
+        ],
+        "san_subdomains": [
+          "portal.example.com"
+        ],
+        "not_before": "2026-10-02T07:15:00+00:00",
+        "not_after": "2026-12-31T07:15:00+00:00",
+        "days_until_expiry": 20,
+        "is_expired": false,
+        "signature_algorithm": "sha256WithRSAEncryption",
+        "key_type": "RSA",
+        "key_size": 2048
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "TLS Certificate",
+          "url": "tls://example.com:443",
+          "retrieved_at": "2026-12-10T13:56:41.288520Z"
+        }
+      ],
+      "fingerprint": "572270bf9dd53fdd1c784c284052ad1adde72ac07e026c740746ce4eef3c1591"
+    },
+    {
+      "module": "domain.web",
+      "category": "web_fingerprint",
+      "title": "Web fingerprint for example.com",
+      "data": {
+        "url": "https://example.com/",
+        "status_code": 200,
+        "title": "Example Portal — Welcome",
+        "server": "nginx/1.24.0",
+        "x_powered_by": "PHP/8.3.0",
+        "cookies": [],
+        "meta_generator": "WordPress 6.5.2",
+        "scripts": [
+          "/wp-includes/js/jquery/jquery-3.7.1.min.js",
+          "https://cdn.example.net/react-dom.production.js"
+        ],
+        "stylesheets": [
+          "/wp-content/themes/demo/style.css",
+          "https://cdn.example.net/bootstrap-5.3.3.min.css"
+        ],
+        "technologies": [
+          {
+            "name": "nginx",
+            "category": "Web Server",
+            "version": "1.24.0",
+            "evidence": [
+              "header:server"
+            ]
+          },
+          {
+            "name": "WordPress",
+            "category": "CMS",
+            "version": "6.5.2",
+            "evidence": [
+              "meta:generator",
+              "script",
+              "stylesheet"
+            ]
+          },
+          {
+            "name": "React",
+            "category": "JavaScript Framework",
+            "version": null,
+            "evidence": [
+              "script",
+              "html"
+            ]
+          },
+          {
+            "name": "jQuery",
+            "category": "JavaScript Library",
+            "version": "3.7.1",
+            "evidence": [
+              "script"
+            ]
+          },
+          {
+            "name": "Bootstrap",
+            "category": "CSS Framework",
+            "version": "5.3.3",
+            "evidence": [
+              "stylesheet"
+            ]
+          },
+          {
+            "name": "PHP",
+            "category": "Programming Language",
+            "version": "8.3.0",
+            "evidence": [
+              "header:x-powered-by"
+            ]
+          }
+        ],
+        "security_headers": {
+          "Strict-Transport-Security": {
+            "present": false,
+            "value": null
+          },
+          "Content-Security-Policy": {
+            "present": false,
+            "value": null
+          },
+          "X-Frame-Options": {
+            "present": false,
+            "value": null
+          },
+          "X-Content-Type-Options": {
+            "present": false,
+            "value": null
+          },
+          "Referrer-Policy": {
+            "present": false,
+            "value": null
+          },
+          "Permissions-Policy": {
+            "present": false,
+            "value": null
+          }
+        },
+        "missing_security_headers": [
+          "Strict-Transport-Security",
+          "Content-Security-Policy",
+          "X-Frame-Options",
+          "X-Content-Type-Options",
+          "Referrer-Policy",
+          "Permissions-Policy"
+        ]
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "Web Homepage",
+          "url": "https://example.com/",
+          "retrieved_at": "2026-12-10T13:56:41.278264Z"
+        }
+      ],
+      "fingerprint": "dfddf208ec4e9c716e2aa73a30068974f9bf7486911a2f26b961253e793df8e0"
+    },
+    {
+      "module": "domain.web",
+      "category": "security_headers",
+      "title": "Security headers for example.com",
+      "data": {
+        "headers": {
+          "Strict-Transport-Security": {
+            "present": false,
+            "value": null
+          },
+          "Content-Security-Policy": {
+            "present": false,
+            "value": null
+          },
+          "X-Frame-Options": {
+            "present": false,
+            "value": null
+          },
+          "X-Content-Type-Options": {
+            "present": false,
+            "value": null
+          },
+          "Referrer-Policy": {
+            "present": false,
+            "value": null
+          },
+          "Permissions-Policy": {
+            "present": false,
+            "value": null
+          }
+        },
+        "missing": [
+          "Strict-Transport-Security",
+          "Content-Security-Policy",
+          "X-Frame-Options",
+          "X-Content-Type-Options",
+          "Referrer-Policy",
+          "Permissions-Policy"
+        ]
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "Web Homepage",
+          "url": "https://example.com/",
+          "retrieved_at": "2026-12-10T13:56:41.278264Z"
+        }
+      ],
+      "fingerprint": "7897713a1ade45ce127373cbfea1d8286b432f67e59b01f7140b950f4ca6e754"
+    },
+    {
+      "module": "domain.web",
+      "category": "robots_txt",
+      "title": "robots.txt status for example.com",
+      "data": {
+        "url": "https://example.com/robots.txt",
+        "present": true,
+        "status_code": 200,
+        "preview": "User-agent: *\nDisallow: /wp-admin/\n"
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "robots.txt",
+          "url": "https://example.com/robots.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278931Z"
+        }
+      ],
+      "fingerprint": "11762015dd680787456878811e72cd012bee2c211d468cbc1755ce1290de6527"
+    },
+    {
+      "module": "domain.web",
+      "category": "security_txt",
+      "title": "security.txt status for example.com",
+      "data": {
+        "url": "https://example.com/.well-known/security.txt",
+        "present": false,
+        "status_code": 404,
+        "preview": null
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "security.txt",
+          "url": "https://example.com/.well-known/security.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278937Z"
+        }
+      ],
+      "fingerprint": "aedf11237b46ac44f51d6325fbffcb9dea674b46b245efd033f94b86f8993fd2"
+    },
+    {
+      "module": "domain.wayback",
+      "category": "wayback_history",
+      "title": "Wayback Machine history for example.com",
+      "data": {
+        "total_captures": 4,
+        "first_capture": "2020-03-10T12:00:00+00:00",
+        "latest_capture": "2024-11-20T18:15:30+00:00",
+        "captures_per_year": {
+          "2020": 2,
+          "2022": 1,
+          "2024": 1
+        }
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "Wayback Machine",
+          "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+          "retrieved_at": "2026-12-10T13:56:41.275518Z"
+        }
+      ],
+      "fingerprint": "05ab69832168aa65a1635f64df7725b4039868d492705bbe81af9f51192fe031"
+    },
+    {
+      "module": "ip",
+      "category": "ptr",
+      "title": "Reverse DNS for 1.1.1.1",
+      "data": {
+        "hostnames": [
+          "one.one.one.one"
+        ]
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "DNS PTR",
+          "url": "dns://1.1.1.1.in-addr.arpa",
+          "retrieved_at": "2026-12-10T13:56:41.289783Z"
+        }
+      ],
+      "fingerprint": "d540dd2fac9786521c2d42788fe40f5a7e4dfe739a8c67f3e5d82fd71d7256ef"
+    },
+    {
+      "module": "ip",
+      "category": "asn",
+      "title": "ASN and BGP prefix for 1.1.1.1",
+      "data": {
+        "asn": 13335,
+        "asn_label": "AS13335",
+        "all_asns": [
+          13335
+        ],
+        "prefix": "1.1.1.0/24",
+        "country": "AU",
+        "registry": "apnic",
+        "allocated": "2011-08-11",
+        "as_name": "CLOUDFLARENET, US",
+        "found": true
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "Team Cymru DNS",
+          "url": "dns://1.1.1.1.origin.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289839Z"
+        },
+        {
+          "name": "Team Cymru AS Name",
+          "url": "dns://AS13335.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289847Z"
+        }
+      ],
+      "fingerprint": "3c88aafc2bd2f7b04d6e7b66a45dc0a1d36057d06cc47bb48f3f37aabaae1066"
+    },
+    {
+      "module": "ip",
+      "category": "rdap",
+      "title": "RDAP network registration for 1.1.1.1",
+      "data": {
+        "network_name": "APNIC-LABS",
+        "handle": "1.1.1.0 - 1.1.1.255",
+        "cidrs": [
+          "1.1.1.0/24"
+        ],
+        "start_address": "1.1.1.0",
+        "end_address": "1.1.1.255",
+        "country": "AU",
+        "organization": "APNIC and Cloudflare DNS Resolver project",
+        "abuse_contact": "helpdesk@apnic.net",
+        "registered": "2011-08-11T00:00:00+00:00",
+        "last_changed": "2023-02-01T12:00:00+00:00"
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/ip/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290363Z"
+        }
+      ],
+      "fingerprint": "a4df7e8657ce42bddda8f24f35d4f7eb864f301ab817fcf4cfb0d98e5f3a681c"
+    },
+    {
+      "module": "ip",
+      "category": "geolocation",
+      "title": "Approximate geolocation for 1.1.1.1",
+      "data": {
+        "country": "Australia",
+        "country_code": "AU",
+        "region": "Queensland",
+        "city": "South Brisbane",
+        "isp": "Cloudflare, Inc.",
+        "org": "APNIC and Cloudflare DNS Resolver project",
+        "provider": "ip-api.com",
+        "note": "approximate: reflects the ISP or registration location, not a person."
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "ip-api.com",
+          "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+          "retrieved_at": "2026-12-10T13:56:41.290683Z"
+        }
+      ],
+      "fingerprint": "301a88fc2b54ad0ef546ec4e687e5a0e44d28084190ac6bafb5c72e6672501d7"
+    },
+    {
+      "module": "ip",
+      "category": "internetdb",
+      "title": "Public exposure (Shodan InternetDB) for 1.1.1.1",
+      "data": {
+        "found": true,
+        "ports": [
+          53,
+          80,
+          443
+        ],
+        "cpes": [
+          "cpe:/a:cloudflare:nginx"
+        ],
+        "hostnames": [
+          "one.one.one.one"
+        ],
+        "tags": [
+          "cloud",
+          "cdn"
+        ],
+        "vulns": [
+          "CVE-2024-0001"
+        ]
+      },
+      "severity": "info",
+      "sources": [
+        {
+          "name": "Shodan InternetDB",
+          "url": "https://internetdb.shodan.io/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290704Z"
+        }
+      ],
+      "fingerprint": "95fdee438058875e71731e54cab8b4bf27657b7b81f141cfa8f4bd542504af33"
+    },
+    {
+      "module": "ip",
+      "category": "reputation",
+      "title": "AbuseIPDB check skipped for 1.1.1.1",
+      "data": {
+        "skipped": true,
+        "reason": "ABUSEIPDB_API_KEY is not set."
+      },
+      "severity": "info",
+      "sources": [],
+      "fingerprint": "7b703c19b369ca9959fcf23bcf6ab86bf7160dedc42ef247a6c8a267ac8b6b02"
+    }
+  ],
+  "findings_by_module": {
+    "domain.rdap": [
+      {
+        "module": "domain.rdap",
+        "category": "registration",
+        "title": "Registration data for example.com",
+        "data": {
+          "registrar": "Example Registrar, Inc.",
+          "created": "1995-08-14T04:00:00+00:00",
+          "updated": "2024-08-14T07:01:34+00:00",
+          "expires": "2027-08-13T04:00:00+00:00",
+          "domain_age_days": 11441,
+          "status": [
+            "client delete prohibited",
+            "client transfer prohibited",
+            "client update prohibited"
+          ],
+          "nameservers": [
+            "a.iana-servers.net",
+            "b.iana-servers.net"
+          ],
+          "registrant": null
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          }
+        ],
+        "fingerprint": "1ffe2b6ca4d8c2d4fc2f5ad7ec1e98d9e3e1f836b38cf90310f384a107d11500"
+      }
+    ],
+    "domain.dns": [
+      {
+        "module": "domain.dns",
+        "category": "dns_records",
+        "title": "DNS records for example.com",
+        "data": {
+          "records": {
+            "A": [
+              "1.1.1.1"
+            ],
+            "AAAA": [],
+            "MX": [
+              {
+                "preference": 10,
+                "exchange": "mx1.example.com"
+              },
+              {
+                "preference": 20,
+                "exchange": "mx2.example.com"
+              }
+            ],
+            "NS": [
+              "a.iana-servers.net",
+              "b.iana-servers.net"
+            ],
+            "TXT": [
+              "v=spf1 include:_spf.example.com ~all",
+              "google-site-verification=testtoken"
+            ],
+            "SOA": [
+              {
+                "mname": "ns.icann.org",
+                "rname": "noc.dns.icann.org",
+                "serial": 2024081401,
+                "refresh": 7200,
+                "retry": 3600,
+                "expire": 1209600,
+                "minimum": 3600
+              }
+            ],
+            "CNAME": [],
+            "CAA": [
+              {
+                "flags": 0,
+                "tag": "issue",
+                "value": "letsencrypt.org"
+              }
+            ]
+          },
+          "nxdomain": false
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          }
+        ],
+        "fingerprint": "ec2555e3c35bb525717321e3ac652439cd3dbe7b06c8f124d6d5be5c7336e617"
+      },
+      {
+        "module": "domain.dns",
+        "category": "spf",
+        "title": "SPF policy for example.com",
+        "data": {
+          "present": true,
+          "records": [
+            "v=spf1 include:_spf.example.com ~all"
+          ],
+          "all_mechanism": "~all",
+          "includes": [
+            "_spf.example.com"
+          ],
+          "redirect": null
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          }
+        ],
+        "fingerprint": "7cb5995371a30bb7a6bac02a4184e3b895ac1224b9d4f340ef07e26dae7e2909"
+      },
+      {
+        "module": "domain.dns",
+        "category": "dmarc",
+        "title": "DMARC policy for example.com",
+        "data": {
+          "present": true,
+          "records": [
+            "v=DMARC1; p=reject; sp=quarantine; pct=100; rua=mailto:dmarc@example.com"
+          ],
+          "policy": "reject",
+          "subdomain_policy": "quarantine",
+          "pct": 100,
+          "rua": [
+            "mailto:dmarc@example.com"
+          ],
+          "ruf": []
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          }
+        ],
+        "fingerprint": "69a20b4175c832699afd5bab1f1d0f4575e5b2ff7811de6764103d2c9734e9bd"
+      }
+    ],
+    "domain.subdomains": [
+      {
+        "module": "domain.subdomains",
+        "category": "subdomains",
+        "title": "Discovered 3 subdomain(s) in CT logs",
+        "data": {
+          "count": 3,
+          "subdomains": [
+            {
+              "name": "api.example.com",
+              "first_seen": "2025-06-20T12:30:00+00:00",
+              "last_seen": "2025-06-20T12:30:00+00:00"
+            },
+            {
+              "name": "dev.example.com",
+              "first_seen": "2024-05-01T08:00:00+00:00",
+              "last_seen": "2024-05-01T08:00:00+00:00"
+            },
+            {
+              "name": "www.example.com",
+              "first_seen": "2024-01-15T10:00:00+00:00",
+              "last_seen": "2025-06-20T12:30:00+00:00"
+            }
+          ],
+          "resolved": false
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          }
+        ],
+        "fingerprint": "8cd06bb0f3ac19efe8a244f088e4ff5355ef871a7b157187aab4ee96bfd358d1"
+      }
+    ],
+    "domain.tls": [
+      {
+        "module": "domain.tls",
+        "category": "tls_certificate",
+        "title": "TLS certificate for example.com",
+        "data": {
+          "subject": {
+            "common_name": "example.com",
+            "organization": "Example Org"
+          },
+          "subject_rfc4514": "CN=example.com,O=Example Org",
+          "issuer": {
+            "common_name": "R3",
+            "organization": "Let's Encrypt"
+          },
+          "issuer_rfc4514": "CN=R3,O=Let's Encrypt",
+          "san": [
+            "example.com",
+            "portal.example.com"
+          ],
+          "san_subdomains": [
+            "portal.example.com"
+          ],
+          "not_before": "2026-10-02T07:15:00+00:00",
+          "not_after": "2026-12-31T07:15:00+00:00",
+          "days_until_expiry": 20,
+          "is_expired": false,
+          "signature_algorithm": "sha256WithRSAEncryption",
+          "key_type": "RSA",
+          "key_size": 2048
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          }
+        ],
+        "fingerprint": "572270bf9dd53fdd1c784c284052ad1adde72ac07e026c740746ce4eef3c1591"
+      }
+    ],
+    "domain.web": [
+      {
+        "module": "domain.web",
+        "category": "web_fingerprint",
+        "title": "Web fingerprint for example.com",
+        "data": {
+          "url": "https://example.com/",
+          "status_code": 200,
+          "title": "Example Portal — Welcome",
+          "server": "nginx/1.24.0",
+          "x_powered_by": "PHP/8.3.0",
+          "cookies": [],
+          "meta_generator": "WordPress 6.5.2",
+          "scripts": [
+            "/wp-includes/js/jquery/jquery-3.7.1.min.js",
+            "https://cdn.example.net/react-dom.production.js"
+          ],
+          "stylesheets": [
+            "/wp-content/themes/demo/style.css",
+            "https://cdn.example.net/bootstrap-5.3.3.min.css"
+          ],
+          "technologies": [
+            {
+              "name": "nginx",
+              "category": "Web Server",
+              "version": "1.24.0",
+              "evidence": [
+                "header:server"
+              ]
+            },
+            {
+              "name": "WordPress",
+              "category": "CMS",
+              "version": "6.5.2",
+              "evidence": [
+                "meta:generator",
+                "script",
+                "stylesheet"
+              ]
+            },
+            {
+              "name": "React",
+              "category": "JavaScript Framework",
+              "version": null,
+              "evidence": [
+                "script",
+                "html"
+              ]
+            },
+            {
+              "name": "jQuery",
+              "category": "JavaScript Library",
+              "version": "3.7.1",
+              "evidence": [
+                "script"
+              ]
+            },
+            {
+              "name": "Bootstrap",
+              "category": "CSS Framework",
+              "version": "5.3.3",
+              "evidence": [
+                "stylesheet"
+              ]
+            },
+            {
+              "name": "PHP",
+              "category": "Programming Language",
+              "version": "8.3.0",
+              "evidence": [
+                "header:x-powered-by"
+              ]
+            }
+          ],
+          "security_headers": {
+            "Strict-Transport-Security": {
+              "present": false,
+              "value": null
+            },
+            "Content-Security-Policy": {
+              "present": false,
+              "value": null
+            },
+            "X-Frame-Options": {
+              "present": false,
+              "value": null
+            },
+            "X-Content-Type-Options": {
+              "present": false,
+              "value": null
+            },
+            "Referrer-Policy": {
+              "present": false,
+              "value": null
+            },
+            "Permissions-Policy": {
+              "present": false,
+              "value": null
+            }
+          },
+          "missing_security_headers": [
+            "Strict-Transport-Security",
+            "Content-Security-Policy",
+            "X-Frame-Options",
+            "X-Content-Type-Options",
+            "Referrer-Policy",
+            "Permissions-Policy"
+          ]
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          }
+        ],
+        "fingerprint": "dfddf208ec4e9c716e2aa73a30068974f9bf7486911a2f26b961253e793df8e0"
+      },
+      {
+        "module": "domain.web",
+        "category": "security_headers",
+        "title": "Security headers for example.com",
+        "data": {
+          "headers": {
+            "Strict-Transport-Security": {
+              "present": false,
+              "value": null
+            },
+            "Content-Security-Policy": {
+              "present": false,
+              "value": null
+            },
+            "X-Frame-Options": {
+              "present": false,
+              "value": null
+            },
+            "X-Content-Type-Options": {
+              "present": false,
+              "value": null
+            },
+            "Referrer-Policy": {
+              "present": false,
+              "value": null
+            },
+            "Permissions-Policy": {
+              "present": false,
+              "value": null
+            }
+          },
+          "missing": [
+            "Strict-Transport-Security",
+            "Content-Security-Policy",
+            "X-Frame-Options",
+            "X-Content-Type-Options",
+            "Referrer-Policy",
+            "Permissions-Policy"
+          ]
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          }
+        ],
+        "fingerprint": "7897713a1ade45ce127373cbfea1d8286b432f67e59b01f7140b950f4ca6e754"
+      },
+      {
+        "module": "domain.web",
+        "category": "robots_txt",
+        "title": "robots.txt status for example.com",
+        "data": {
+          "url": "https://example.com/robots.txt",
+          "present": true,
+          "status_code": 200,
+          "preview": "User-agent: *\nDisallow: /wp-admin/\n"
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          }
+        ],
+        "fingerprint": "11762015dd680787456878811e72cd012bee2c211d468cbc1755ce1290de6527"
+      },
+      {
+        "module": "domain.web",
+        "category": "security_txt",
+        "title": "security.txt status for example.com",
+        "data": {
+          "url": "https://example.com/.well-known/security.txt",
+          "present": false,
+          "status_code": 404,
+          "preview": null
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          }
+        ],
+        "fingerprint": "aedf11237b46ac44f51d6325fbffcb9dea674b46b245efd033f94b86f8993fd2"
+      }
+    ],
+    "domain.wayback": [
+      {
+        "module": "domain.wayback",
+        "category": "wayback_history",
+        "title": "Wayback Machine history for example.com",
+        "data": {
+          "total_captures": 4,
+          "first_capture": "2020-03-10T12:00:00+00:00",
+          "latest_capture": "2024-11-20T18:15:30+00:00",
+          "captures_per_year": {
+            "2020": 2,
+            "2022": 1,
+            "2024": 1
+          }
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ],
+        "fingerprint": "05ab69832168aa65a1635f64df7725b4039868d492705bbe81af9f51192fe031"
+      }
+    ],
+    "ip": [
+      {
+        "module": "ip",
+        "category": "ptr",
+        "title": "Reverse DNS for 1.1.1.1",
+        "data": {
+          "hostnames": [
+            "one.one.one.one"
+          ]
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          }
+        ],
+        "fingerprint": "d540dd2fac9786521c2d42788fe40f5a7e4dfe739a8c67f3e5d82fd71d7256ef"
+      },
+      {
+        "module": "ip",
+        "category": "asn",
+        "title": "ASN and BGP prefix for 1.1.1.1",
+        "data": {
+          "asn": 13335,
+          "asn_label": "AS13335",
+          "all_asns": [
+            13335
+          ],
+          "prefix": "1.1.1.0/24",
+          "country": "AU",
+          "registry": "apnic",
+          "allocated": "2011-08-11",
+          "as_name": "CLOUDFLARENET, US",
+          "found": true
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          }
+        ],
+        "fingerprint": "3c88aafc2bd2f7b04d6e7b66a45dc0a1d36057d06cc47bb48f3f37aabaae1066"
+      },
+      {
+        "module": "ip",
+        "category": "rdap",
+        "title": "RDAP network registration for 1.1.1.1",
+        "data": {
+          "network_name": "APNIC-LABS",
+          "handle": "1.1.1.0 - 1.1.1.255",
+          "cidrs": [
+            "1.1.1.0/24"
+          ],
+          "start_address": "1.1.1.0",
+          "end_address": "1.1.1.255",
+          "country": "AU",
+          "organization": "APNIC and Cloudflare DNS Resolver project",
+          "abuse_contact": "helpdesk@apnic.net",
+          "registered": "2011-08-11T00:00:00+00:00",
+          "last_changed": "2023-02-01T12:00:00+00:00"
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          }
+        ],
+        "fingerprint": "a4df7e8657ce42bddda8f24f35d4f7eb864f301ab817fcf4cfb0d98e5f3a681c"
+      },
+      {
+        "module": "ip",
+        "category": "geolocation",
+        "title": "Approximate geolocation for 1.1.1.1",
+        "data": {
+          "country": "Australia",
+          "country_code": "AU",
+          "region": "Queensland",
+          "city": "South Brisbane",
+          "isp": "Cloudflare, Inc.",
+          "org": "APNIC and Cloudflare DNS Resolver project",
+          "provider": "ip-api.com",
+          "note": "approximate: reflects the ISP or registration location, not a person."
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          }
+        ],
+        "fingerprint": "301a88fc2b54ad0ef546ec4e687e5a0e44d28084190ac6bafb5c72e6672501d7"
+      },
+      {
+        "module": "ip",
+        "category": "internetdb",
+        "title": "Public exposure (Shodan InternetDB) for 1.1.1.1",
+        "data": {
+          "found": true,
+          "ports": [
+            53,
+            80,
+            443
+          ],
+          "cpes": [
+            "cpe:/a:cloudflare:nginx"
+          ],
+          "hostnames": [
+            "one.one.one.one"
+          ],
+          "tags": [
+            "cloud",
+            "cdn"
+          ],
+          "vulns": [
+            "CVE-2024-0001"
+          ]
+        },
+        "severity": "info",
+        "sources": [
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ],
+        "fingerprint": "95fdee438058875e71731e54cab8b4bf27657b7b81f141cfa8f4bd542504af33"
+      },
+      {
+        "module": "ip",
+        "category": "reputation",
+        "title": "AbuseIPDB check skipped for 1.1.1.1",
+        "data": {
+          "skipped": true,
+          "reason": "ABUSEIPDB_API_KEY is not set."
+        },
+        "severity": "info",
+        "sources": [],
+        "fingerprint": "7b703c19b369ca9959fcf23bcf6ab86bf7160dedc42ef247a6c8a267ac8b6b02"
+      }
+    ]
+  },
+  "entities": [
+    {
+      "type": "domain",
+      "value": "example.com",
+      "attributes": {},
+      "sources": [
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/domain/example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272451Z"
+        },
+        {
+          "name": "DNS",
+          "url": "dns://example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272839Z"
+        },
+        {
+          "name": "DNS",
+          "url": "dns://_dmarc.example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272847Z"
+        },
+        {
+          "name": "crt.sh",
+          "url": "https://crt.sh/?q=%25.example.com&output=json",
+          "retrieved_at": "2026-12-10T13:56:41.272908Z"
+        },
+        {
+          "name": "TLS Certificate",
+          "url": "tls://example.com:443",
+          "retrieved_at": "2026-12-10T13:56:41.288520Z"
+        },
+        {
+          "name": "Web Homepage",
+          "url": "https://example.com/",
+          "retrieved_at": "2026-12-10T13:56:41.278264Z"
+        },
+        {
+          "name": "robots.txt",
+          "url": "https://example.com/robots.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278931Z"
+        },
+        {
+          "name": "security.txt",
+          "url": "https://example.com/.well-known/security.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278937Z"
+        },
+        {
+          "name": "Wayback Machine",
+          "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+          "retrieved_at": "2026-12-10T13:56:41.275518Z"
+        }
+      ]
+    },
+    {
+      "type": "org",
+      "value": "Example Registrar, Inc.",
+      "attributes": {
+        "role": "registrar"
+      },
+      "sources": [
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/domain/example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272451Z"
+        }
+      ]
+    },
+    {
+      "type": "hostname",
+      "value": "a.iana-servers.net",
+      "attributes": {
+        "role": "nameserver"
+      },
+      "sources": [
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/domain/example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272451Z"
+        },
+        {
+          "name": "DNS",
+          "url": "dns://example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272839Z"
+        },
+        {
+          "name": "DNS",
+          "url": "dns://_dmarc.example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272847Z"
+        }
+      ]
+    },
+    {
+      "type": "hostname",
+      "value": "b.iana-servers.net",
+      "attributes": {
+        "role": "nameserver"
+      },
+      "sources": [
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/domain/example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272451Z"
+        },
+        {
+          "name": "DNS",
+          "url": "dns://example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272839Z"
+        },
+        {
+          "name": "DNS",
+          "url": "dns://_dmarc.example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272847Z"
+        }
+      ]
+    },
+    {
+      "type": "ip",
+      "value": "1.1.1.1",
+      "attributes": {
+        "version": 4
+      },
+      "sources": [
+        {
+          "name": "DNS",
+          "url": "dns://example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272839Z"
+        },
+        {
+          "name": "DNS",
+          "url": "dns://_dmarc.example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272847Z"
+        },
+        {
+          "name": "DNS PTR",
+          "url": "dns://1.1.1.1.in-addr.arpa",
+          "retrieved_at": "2026-12-10T13:56:41.289783Z"
+        },
+        {
+          "name": "Team Cymru DNS",
+          "url": "dns://1.1.1.1.origin.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289839Z"
+        },
+        {
+          "name": "Team Cymru AS Name",
+          "url": "dns://AS13335.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289847Z"
+        },
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/ip/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290363Z"
+        },
+        {
+          "name": "ip-api.com",
+          "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+          "retrieved_at": "2026-12-10T13:56:41.290683Z"
+        },
+        {
+          "name": "Shodan InternetDB",
+          "url": "https://internetdb.shodan.io/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290704Z"
+        }
+      ]
+    },
+    {
+      "type": "hostname",
+      "value": "mx1.example.com",
+      "attributes": {
+        "role": "mail_server",
+        "preference": 10
+      },
+      "sources": [
+        {
+          "name": "DNS",
+          "url": "dns://example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272839Z"
+        },
+        {
+          "name": "DNS",
+          "url": "dns://_dmarc.example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272847Z"
+        }
+      ]
+    },
+    {
+      "type": "hostname",
+      "value": "mx2.example.com",
+      "attributes": {
+        "role": "mail_server",
+        "preference": 20
+      },
+      "sources": [
+        {
+          "name": "DNS",
+          "url": "dns://example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272839Z"
+        },
+        {
+          "name": "DNS",
+          "url": "dns://_dmarc.example.com",
+          "retrieved_at": "2026-12-10T13:56:41.272847Z"
+        }
+      ]
+    },
+    {
+      "type": "hostname",
+      "value": "api.example.com",
+      "attributes": {
+        "role": "subdomain",
+        "first_seen": "2025-06-20T12:30:00+00:00",
+        "last_seen": "2025-06-20T12:30:00+00:00"
+      },
+      "sources": [
+        {
+          "name": "crt.sh",
+          "url": "https://crt.sh/?q=%25.example.com&output=json",
+          "retrieved_at": "2026-12-10T13:56:41.272908Z"
+        }
+      ]
+    },
+    {
+      "type": "hostname",
+      "value": "dev.example.com",
+      "attributes": {
+        "role": "subdomain",
+        "first_seen": "2024-05-01T08:00:00+00:00",
+        "last_seen": "2024-05-01T08:00:00+00:00"
+      },
+      "sources": [
+        {
+          "name": "crt.sh",
+          "url": "https://crt.sh/?q=%25.example.com&output=json",
+          "retrieved_at": "2026-12-10T13:56:41.272908Z"
+        }
+      ]
+    },
+    {
+      "type": "hostname",
+      "value": "www.example.com",
+      "attributes": {
+        "role": "subdomain",
+        "first_seen": "2024-01-15T10:00:00+00:00",
+        "last_seen": "2025-06-20T12:30:00+00:00"
+      },
+      "sources": [
+        {
+          "name": "crt.sh",
+          "url": "https://crt.sh/?q=%25.example.com&output=json",
+          "retrieved_at": "2026-12-10T13:56:41.272908Z"
+        }
+      ]
+    },
+    {
+      "type": "hostname",
+      "value": "portal.example.com",
+      "attributes": {
+        "role": "subdomain",
+        "source": "tls_san"
+      },
+      "sources": [
+        {
+          "name": "TLS Certificate",
+          "url": "tls://example.com:443",
+          "retrieved_at": "2026-12-10T13:56:41.288520Z"
+        }
+      ]
+    },
+    {
+      "type": "org",
+      "value": "Example Org",
+      "attributes": {
+        "role": "certificate_subject"
+      },
+      "sources": [
+        {
+          "name": "TLS Certificate",
+          "url": "tls://example.com:443",
+          "retrieved_at": "2026-12-10T13:56:41.288520Z"
+        }
+      ]
+    },
+    {
+      "type": "org",
+      "value": "Let's Encrypt",
+      "attributes": {
+        "role": "certificate_issuer"
+      },
+      "sources": [
+        {
+          "name": "TLS Certificate",
+          "url": "tls://example.com:443",
+          "retrieved_at": "2026-12-10T13:56:41.288520Z"
+        }
+      ]
+    },
+    {
+      "type": "software",
+      "value": "nginx",
+      "attributes": {
+        "category": "Web Server",
+        "version": "1.24.0",
+        "evidence": [
+          "header:server"
+        ]
+      },
+      "sources": [
+        {
+          "name": "Web Homepage",
+          "url": "https://example.com/",
+          "retrieved_at": "2026-12-10T13:56:41.278264Z"
+        },
+        {
+          "name": "robots.txt",
+          "url": "https://example.com/robots.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278931Z"
+        },
+        {
+          "name": "security.txt",
+          "url": "https://example.com/.well-known/security.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278937Z"
+        }
+      ]
+    },
+    {
+      "type": "software",
+      "value": "WordPress",
+      "attributes": {
+        "category": "CMS",
+        "version": "6.5.2",
+        "evidence": [
+          "meta:generator",
+          "script",
+          "stylesheet"
+        ]
+      },
+      "sources": [
+        {
+          "name": "Web Homepage",
+          "url": "https://example.com/",
+          "retrieved_at": "2026-12-10T13:56:41.278264Z"
+        },
+        {
+          "name": "robots.txt",
+          "url": "https://example.com/robots.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278931Z"
+        },
+        {
+          "name": "security.txt",
+          "url": "https://example.com/.well-known/security.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278937Z"
+        }
+      ]
+    },
+    {
+      "type": "software",
+      "value": "React",
+      "attributes": {
+        "category": "JavaScript Framework",
+        "version": null,
+        "evidence": [
+          "script",
+          "html"
+        ]
+      },
+      "sources": [
+        {
+          "name": "Web Homepage",
+          "url": "https://example.com/",
+          "retrieved_at": "2026-12-10T13:56:41.278264Z"
+        },
+        {
+          "name": "robots.txt",
+          "url": "https://example.com/robots.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278931Z"
+        },
+        {
+          "name": "security.txt",
+          "url": "https://example.com/.well-known/security.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278937Z"
+        }
+      ]
+    },
+    {
+      "type": "software",
+      "value": "jQuery",
+      "attributes": {
+        "category": "JavaScript Library",
+        "version": "3.7.1",
+        "evidence": [
+          "script"
+        ]
+      },
+      "sources": [
+        {
+          "name": "Web Homepage",
+          "url": "https://example.com/",
+          "retrieved_at": "2026-12-10T13:56:41.278264Z"
+        },
+        {
+          "name": "robots.txt",
+          "url": "https://example.com/robots.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278931Z"
+        },
+        {
+          "name": "security.txt",
+          "url": "https://example.com/.well-known/security.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278937Z"
+        }
+      ]
+    },
+    {
+      "type": "software",
+      "value": "Bootstrap",
+      "attributes": {
+        "category": "CSS Framework",
+        "version": "5.3.3",
+        "evidence": [
+          "stylesheet"
+        ]
+      },
+      "sources": [
+        {
+          "name": "Web Homepage",
+          "url": "https://example.com/",
+          "retrieved_at": "2026-12-10T13:56:41.278264Z"
+        },
+        {
+          "name": "robots.txt",
+          "url": "https://example.com/robots.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278931Z"
+        },
+        {
+          "name": "security.txt",
+          "url": "https://example.com/.well-known/security.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278937Z"
+        }
+      ]
+    },
+    {
+      "type": "software",
+      "value": "PHP",
+      "attributes": {
+        "category": "Programming Language",
+        "version": "8.3.0",
+        "evidence": [
+          "header:x-powered-by"
+        ]
+      },
+      "sources": [
+        {
+          "name": "Web Homepage",
+          "url": "https://example.com/",
+          "retrieved_at": "2026-12-10T13:56:41.278264Z"
+        },
+        {
+          "name": "robots.txt",
+          "url": "https://example.com/robots.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278931Z"
+        },
+        {
+          "name": "security.txt",
+          "url": "https://example.com/.well-known/security.txt",
+          "retrieved_at": "2026-12-10T13:56:41.278937Z"
+        }
+      ]
+    },
+    {
+      "type": "hostname",
+      "value": "one.one.one.one",
+      "attributes": {
+        "role": "ptr"
+      },
+      "sources": [
+        {
+          "name": "DNS PTR",
+          "url": "dns://1.1.1.1.in-addr.arpa",
+          "retrieved_at": "2026-12-10T13:56:41.289783Z"
+        },
+        {
+          "name": "Team Cymru DNS",
+          "url": "dns://1.1.1.1.origin.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289839Z"
+        },
+        {
+          "name": "Team Cymru AS Name",
+          "url": "dns://AS13335.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289847Z"
+        },
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/ip/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290363Z"
+        },
+        {
+          "name": "ip-api.com",
+          "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+          "retrieved_at": "2026-12-10T13:56:41.290683Z"
+        },
+        {
+          "name": "Shodan InternetDB",
+          "url": "https://internetdb.shodan.io/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290704Z"
+        }
+      ]
+    },
+    {
+      "type": "asn",
+      "value": "AS13335",
+      "attributes": {
+        "number": 13335,
+        "name": "CLOUDFLARENET, US",
+        "prefix": "1.1.1.0/24",
+        "country": "AU",
+        "registry": "apnic"
+      },
+      "sources": [
+        {
+          "name": "DNS PTR",
+          "url": "dns://1.1.1.1.in-addr.arpa",
+          "retrieved_at": "2026-12-10T13:56:41.289783Z"
+        },
+        {
+          "name": "Team Cymru DNS",
+          "url": "dns://1.1.1.1.origin.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289839Z"
+        },
+        {
+          "name": "Team Cymru AS Name",
+          "url": "dns://AS13335.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289847Z"
+        },
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/ip/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290363Z"
+        },
+        {
+          "name": "ip-api.com",
+          "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+          "retrieved_at": "2026-12-10T13:56:41.290683Z"
+        },
+        {
+          "name": "Shodan InternetDB",
+          "url": "https://internetdb.shodan.io/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290704Z"
+        }
+      ]
+    },
+    {
+      "type": "org",
+      "value": "CLOUDFLARENET, US",
+      "attributes": {
+        "role": "asn_holder"
+      },
+      "sources": [
+        {
+          "name": "DNS PTR",
+          "url": "dns://1.1.1.1.in-addr.arpa",
+          "retrieved_at": "2026-12-10T13:56:41.289783Z"
+        },
+        {
+          "name": "Team Cymru DNS",
+          "url": "dns://1.1.1.1.origin.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289839Z"
+        },
+        {
+          "name": "Team Cymru AS Name",
+          "url": "dns://AS13335.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289847Z"
+        },
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/ip/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290363Z"
+        },
+        {
+          "name": "ip-api.com",
+          "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+          "retrieved_at": "2026-12-10T13:56:41.290683Z"
+        },
+        {
+          "name": "Shodan InternetDB",
+          "url": "https://internetdb.shodan.io/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290704Z"
+        }
+      ]
+    },
+    {
+      "type": "location",
+      "value": "AU",
+      "attributes": {
+        "kind": "country",
+        "source": "cymru"
+      },
+      "sources": [
+        {
+          "name": "DNS PTR",
+          "url": "dns://1.1.1.1.in-addr.arpa",
+          "retrieved_at": "2026-12-10T13:56:41.289783Z"
+        },
+        {
+          "name": "Team Cymru DNS",
+          "url": "dns://1.1.1.1.origin.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289839Z"
+        },
+        {
+          "name": "Team Cymru AS Name",
+          "url": "dns://AS13335.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289847Z"
+        },
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/ip/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290363Z"
+        },
+        {
+          "name": "ip-api.com",
+          "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+          "retrieved_at": "2026-12-10T13:56:41.290683Z"
+        },
+        {
+          "name": "Shodan InternetDB",
+          "url": "https://internetdb.shodan.io/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290704Z"
+        }
+      ]
+    },
+    {
+      "type": "org",
+      "value": "APNIC and Cloudflare DNS Resolver project",
+      "attributes": {
+        "role": "network_owner",
+        "cidrs": [
+          "1.1.1.0/24"
+        ]
+      },
+      "sources": [
+        {
+          "name": "DNS PTR",
+          "url": "dns://1.1.1.1.in-addr.arpa",
+          "retrieved_at": "2026-12-10T13:56:41.289783Z"
+        },
+        {
+          "name": "Team Cymru DNS",
+          "url": "dns://1.1.1.1.origin.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289839Z"
+        },
+        {
+          "name": "Team Cymru AS Name",
+          "url": "dns://AS13335.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289847Z"
+        },
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/ip/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290363Z"
+        },
+        {
+          "name": "ip-api.com",
+          "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+          "retrieved_at": "2026-12-10T13:56:41.290683Z"
+        },
+        {
+          "name": "Shodan InternetDB",
+          "url": "https://internetdb.shodan.io/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290704Z"
+        }
+      ]
+    },
+    {
+      "type": "location",
+      "value": "South Brisbane, Queensland, Australia",
+      "attributes": {
+        "country": "Australia",
+        "country_code": "AU",
+        "region": "Queensland",
+        "city": "South Brisbane",
+        "approximate": true,
+        "note": "approximate: reflects the ISP or registration location, not a person."
+      },
+      "sources": [
+        {
+          "name": "DNS PTR",
+          "url": "dns://1.1.1.1.in-addr.arpa",
+          "retrieved_at": "2026-12-10T13:56:41.289783Z"
+        },
+        {
+          "name": "Team Cymru DNS",
+          "url": "dns://1.1.1.1.origin.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289839Z"
+        },
+        {
+          "name": "Team Cymru AS Name",
+          "url": "dns://AS13335.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289847Z"
+        },
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/ip/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290363Z"
+        },
+        {
+          "name": "ip-api.com",
+          "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+          "retrieved_at": "2026-12-10T13:56:41.290683Z"
+        },
+        {
+          "name": "Shodan InternetDB",
+          "url": "https://internetdb.shodan.io/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290704Z"
+        }
+      ]
+    },
+    {
+      "type": "software",
+      "value": "cpe:/a:cloudflare:nginx",
+      "attributes": {
+        "source": "internetdb"
+      },
+      "sources": [
+        {
+          "name": "DNS PTR",
+          "url": "dns://1.1.1.1.in-addr.arpa",
+          "retrieved_at": "2026-12-10T13:56:41.289783Z"
+        },
+        {
+          "name": "Team Cymru DNS",
+          "url": "dns://1.1.1.1.origin.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289839Z"
+        },
+        {
+          "name": "Team Cymru AS Name",
+          "url": "dns://AS13335.asn.cymru.com",
+          "retrieved_at": "2026-12-10T13:56:41.289847Z"
+        },
+        {
+          "name": "RDAP",
+          "url": "https://rdap.org/ip/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290363Z"
+        },
+        {
+          "name": "ip-api.com",
+          "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+          "retrieved_at": "2026-12-10T13:56:41.290683Z"
+        },
+        {
+          "name": "Shodan InternetDB",
+          "url": "https://internetdb.shodan.io/1.1.1.1",
+          "retrieved_at": "2026-12-10T13:56:41.290704Z"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "org",
+        "value": "Example Registrar, Inc.",
+        "attributes": {
+          "role": "registrar"
+        },
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          }
+        ]
+      },
+      "kind": "registered_with"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "hostname",
+        "value": "a.iana-servers.net",
+        "attributes": {
+          "role": "nameserver"
+        },
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          }
+        ]
+      },
+      "kind": "uses_nameserver"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "hostname",
+        "value": "b.iana-servers.net",
+        "attributes": {
+          "role": "nameserver"
+        },
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          }
+        ]
+      },
+      "kind": "uses_nameserver"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "ip",
+        "value": "1.1.1.1",
+        "attributes": {
+          "version": 4
+        },
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "kind": "resolves_to"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "hostname",
+        "value": "mx1.example.com",
+        "attributes": {
+          "role": "mail_server",
+          "preference": 10
+        },
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          }
+        ]
+      },
+      "kind": "uses_mail_server"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "hostname",
+        "value": "mx2.example.com",
+        "attributes": {
+          "role": "mail_server",
+          "preference": 20
+        },
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          }
+        ]
+      },
+      "kind": "uses_mail_server"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "hostname",
+        "value": "api.example.com",
+        "attributes": {
+          "role": "subdomain",
+          "first_seen": "2025-06-20T12:30:00+00:00",
+          "last_seen": "2025-06-20T12:30:00+00:00"
+        },
+        "sources": [
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          }
+        ]
+      },
+      "kind": "has_subdomain"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "hostname",
+        "value": "dev.example.com",
+        "attributes": {
+          "role": "subdomain",
+          "first_seen": "2024-05-01T08:00:00+00:00",
+          "last_seen": "2024-05-01T08:00:00+00:00"
+        },
+        "sources": [
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          }
+        ]
+      },
+      "kind": "has_subdomain"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "hostname",
+        "value": "www.example.com",
+        "attributes": {
+          "role": "subdomain",
+          "first_seen": "2024-01-15T10:00:00+00:00",
+          "last_seen": "2025-06-20T12:30:00+00:00"
+        },
+        "sources": [
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          }
+        ]
+      },
+      "kind": "has_subdomain"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "hostname",
+        "value": "portal.example.com",
+        "attributes": {
+          "role": "subdomain",
+          "source": "tls_san"
+        },
+        "sources": [
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          }
+        ]
+      },
+      "kind": "has_subdomain"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "org",
+        "value": "Example Org",
+        "attributes": {
+          "role": "certificate_subject"
+        },
+        "sources": [
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          }
+        ]
+      },
+      "kind": "issued_to_org"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "org",
+        "value": "Let's Encrypt",
+        "attributes": {
+          "role": "certificate_issuer"
+        },
+        "sources": [
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          }
+        ]
+      },
+      "kind": "issued_by"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "software",
+        "value": "nginx",
+        "attributes": {
+          "category": "Web Server",
+          "version": "1.24.0",
+          "evidence": [
+            "header:server"
+          ]
+        },
+        "sources": [
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          }
+        ]
+      },
+      "kind": "uses_technology"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "software",
+        "value": "WordPress",
+        "attributes": {
+          "category": "CMS",
+          "version": "6.5.2",
+          "evidence": [
+            "meta:generator",
+            "script",
+            "stylesheet"
+          ]
+        },
+        "sources": [
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          }
+        ]
+      },
+      "kind": "uses_technology"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "software",
+        "value": "React",
+        "attributes": {
+          "category": "JavaScript Framework",
+          "version": null,
+          "evidence": [
+            "script",
+            "html"
+          ]
+        },
+        "sources": [
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          }
+        ]
+      },
+      "kind": "uses_technology"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "software",
+        "value": "jQuery",
+        "attributes": {
+          "category": "JavaScript Library",
+          "version": "3.7.1",
+          "evidence": [
+            "script"
+          ]
+        },
+        "sources": [
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          }
+        ]
+      },
+      "kind": "uses_technology"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "software",
+        "value": "Bootstrap",
+        "attributes": {
+          "category": "CSS Framework",
+          "version": "5.3.3",
+          "evidence": [
+            "stylesheet"
+          ]
+        },
+        "sources": [
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          }
+        ]
+      },
+      "kind": "uses_technology"
+    },
+    {
+      "source": {
+        "type": "domain",
+        "value": "example.com",
+        "attributes": {},
+        "sources": [
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/domain/example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272451Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "crt.sh",
+            "url": "https://crt.sh/?q=%25.example.com&output=json",
+            "retrieved_at": "2026-12-10T13:56:41.272908Z"
+          },
+          {
+            "name": "TLS Certificate",
+            "url": "tls://example.com:443",
+            "retrieved_at": "2026-12-10T13:56:41.288520Z"
+          },
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          },
+          {
+            "name": "Wayback Machine",
+            "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+            "retrieved_at": "2026-12-10T13:56:41.275518Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "software",
+        "value": "PHP",
+        "attributes": {
+          "category": "Programming Language",
+          "version": "8.3.0",
+          "evidence": [
+            "header:x-powered-by"
+          ]
+        },
+        "sources": [
+          {
+            "name": "Web Homepage",
+            "url": "https://example.com/",
+            "retrieved_at": "2026-12-10T13:56:41.278264Z"
+          },
+          {
+            "name": "robots.txt",
+            "url": "https://example.com/robots.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278931Z"
+          },
+          {
+            "name": "security.txt",
+            "url": "https://example.com/.well-known/security.txt",
+            "retrieved_at": "2026-12-10T13:56:41.278937Z"
+          }
+        ]
+      },
+      "kind": "uses_technology"
+    },
+    {
+      "source": {
+        "type": "ip",
+        "value": "1.1.1.1",
+        "attributes": {
+          "version": 4
+        },
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "hostname",
+        "value": "one.one.one.one",
+        "attributes": {
+          "role": "ptr"
+        },
+        "sources": [
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "kind": "has_ptr"
+    },
+    {
+      "source": {
+        "type": "ip",
+        "value": "1.1.1.1",
+        "attributes": {
+          "version": 4
+        },
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "asn",
+        "value": "AS13335",
+        "attributes": {
+          "number": 13335,
+          "name": "CLOUDFLARENET, US",
+          "prefix": "1.1.1.0/24",
+          "country": "AU",
+          "registry": "apnic"
+        },
+        "sources": [
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "kind": "announced_by"
+    },
+    {
+      "source": {
+        "type": "asn",
+        "value": "AS13335",
+        "attributes": {
+          "number": 13335,
+          "name": "CLOUDFLARENET, US",
+          "prefix": "1.1.1.0/24",
+          "country": "AU",
+          "registry": "apnic"
+        },
+        "sources": [
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "org",
+        "value": "CLOUDFLARENET, US",
+        "attributes": {
+          "role": "asn_holder"
+        },
+        "sources": [
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "kind": "owned_by"
+    },
+    {
+      "source": {
+        "type": "ip",
+        "value": "1.1.1.1",
+        "attributes": {
+          "version": 4
+        },
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "org",
+        "value": "APNIC and Cloudflare DNS Resolver project",
+        "attributes": {
+          "role": "network_owner",
+          "cidrs": [
+            "1.1.1.0/24"
+          ]
+        },
+        "sources": [
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "kind": "owned_by"
+    },
+    {
+      "source": {
+        "type": "ip",
+        "value": "1.1.1.1",
+        "attributes": {
+          "version": 4
+        },
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "location",
+        "value": "South Brisbane, Queensland, Australia",
+        "attributes": {
+          "country": "Australia",
+          "country_code": "AU",
+          "region": "Queensland",
+          "city": "South Brisbane",
+          "approximate": true,
+          "note": "approximate: reflects the ISP or registration location, not a person."
+        },
+        "sources": [
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "kind": "located_in"
+    },
+    {
+      "source": {
+        "type": "ip",
+        "value": "1.1.1.1",
+        "attributes": {
+          "version": 4
+        },
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "hostname",
+        "value": "one.one.one.one",
+        "attributes": {
+          "role": "ptr"
+        },
+        "sources": [
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "kind": "associated_with"
+    },
+    {
+      "source": {
+        "type": "ip",
+        "value": "1.1.1.1",
+        "attributes": {
+          "version": 4
+        },
+        "sources": [
+          {
+            "name": "DNS",
+            "url": "dns://example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272839Z"
+          },
+          {
+            "name": "DNS",
+            "url": "dns://_dmarc.example.com",
+            "retrieved_at": "2026-12-10T13:56:41.272847Z"
+          },
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "destination": {
+        "type": "software",
+        "value": "cpe:/a:cloudflare:nginx",
+        "attributes": {
+          "source": "internetdb"
+        },
+        "sources": [
+          {
+            "name": "DNS PTR",
+            "url": "dns://1.1.1.1.in-addr.arpa",
+            "retrieved_at": "2026-12-10T13:56:41.289783Z"
+          },
+          {
+            "name": "Team Cymru DNS",
+            "url": "dns://1.1.1.1.origin.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289839Z"
+          },
+          {
+            "name": "Team Cymru AS Name",
+            "url": "dns://AS13335.asn.cymru.com",
+            "retrieved_at": "2026-12-10T13:56:41.289847Z"
+          },
+          {
+            "name": "RDAP",
+            "url": "https://rdap.org/ip/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290363Z"
+          },
+          {
+            "name": "ip-api.com",
+            "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+            "retrieved_at": "2026-12-10T13:56:41.290683Z"
+          },
+          {
+            "name": "Shodan InternetDB",
+            "url": "https://internetdb.shodan.io/1.1.1.1",
+            "retrieved_at": "2026-12-10T13:56:41.290704Z"
+          }
+        ]
+      },
+      "kind": "observed_software"
+    }
+  ],
+  "sources": [
+    {
+      "name": "RDAP",
+      "url": "https://rdap.org/domain/example.com",
+      "retrieved_at": "2026-12-10T13:56:41.272451Z"
+    },
+    {
+      "name": "DNS",
+      "url": "dns://example.com",
+      "retrieved_at": "2026-12-10T13:56:41.272839Z"
+    },
+    {
+      "name": "DNS",
+      "url": "dns://_dmarc.example.com",
+      "retrieved_at": "2026-12-10T13:56:41.272847Z"
+    },
+    {
+      "name": "crt.sh",
+      "url": "https://crt.sh/?q=%25.example.com&output=json",
+      "retrieved_at": "2026-12-10T13:56:41.272908Z"
+    },
+    {
+      "name": "TLS Certificate",
+      "url": "tls://example.com:443",
+      "retrieved_at": "2026-12-10T13:56:41.288520Z"
+    },
+    {
+      "name": "Web Homepage",
+      "url": "https://example.com/",
+      "retrieved_at": "2026-12-10T13:56:41.278264Z"
+    },
+    {
+      "name": "robots.txt",
+      "url": "https://example.com/robots.txt",
+      "retrieved_at": "2026-12-10T13:56:41.278931Z"
+    },
+    {
+      "name": "security.txt",
+      "url": "https://example.com/.well-known/security.txt",
+      "retrieved_at": "2026-12-10T13:56:41.278937Z"
+    },
+    {
+      "name": "Wayback Machine",
+      "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+      "retrieved_at": "2026-12-10T13:56:41.275518Z"
+    },
+    {
+      "name": "DNS PTR",
+      "url": "dns://1.1.1.1.in-addr.arpa",
+      "retrieved_at": "2026-12-10T13:56:41.289783Z"
+    },
+    {
+      "name": "Team Cymru DNS",
+      "url": "dns://1.1.1.1.origin.asn.cymru.com",
+      "retrieved_at": "2026-12-10T13:56:41.289839Z"
+    },
+    {
+      "name": "Team Cymru AS Name",
+      "url": "dns://AS13335.asn.cymru.com",
+      "retrieved_at": "2026-12-10T13:56:41.289847Z"
+    },
+    {
+      "name": "RDAP",
+      "url": "https://rdap.org/ip/1.1.1.1",
+      "retrieved_at": "2026-12-10T13:56:41.290363Z"
+    },
+    {
+      "name": "ip-api.com",
+      "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+      "retrieved_at": "2026-12-10T13:56:41.290683Z"
+    },
+    {
+      "name": "Shodan InternetDB",
+      "url": "https://internetdb.shodan.io/1.1.1.1",
+      "retrieved_at": "2026-12-10T13:56:41.290704Z"
+    }
+  ],
+  "results": [
+    {
+      "module": "domain.rdap",
+      "status": "ok",
+      "findings": [
+        {
+          "module": "domain.rdap",
+          "category": "registration",
+          "title": "Registration data for example.com",
+          "data": {
+            "registrar": "Example Registrar, Inc.",
+            "created": "1995-08-14T04:00:00+00:00",
+            "updated": "2024-08-14T07:01:34+00:00",
+            "expires": "2027-08-13T04:00:00+00:00",
+            "domain_age_days": 11441,
+            "status": [
+              "client delete prohibited",
+              "client transfer prohibited",
+              "client update prohibited"
+            ],
+            "nameservers": [
+              "a.iana-servers.net",
+              "b.iana-servers.net"
+            ],
+            "registrant": null
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "RDAP",
+              "url": "https://rdap.org/domain/example.com",
+              "retrieved_at": "2026-12-10T13:56:41.272451Z"
+            }
+          ],
+          "fingerprint": null
+        }
+      ],
+      "entities": [
+        {
+          "type": "domain",
+          "value": "example.com",
+          "attributes": {},
+          "sources": []
+        },
+        {
+          "type": "org",
+          "value": "Example Registrar, Inc.",
+          "attributes": {
+            "role": "registrar"
+          },
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "a.iana-servers.net",
+          "attributes": {
+            "role": "nameserver"
+          },
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "b.iana-servers.net",
+          "attributes": {
+            "role": "nameserver"
+          },
+          "sources": []
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "org",
+            "value": "Example Registrar, Inc.",
+            "attributes": {
+              "role": "registrar"
+            },
+            "sources": []
+          },
+          "kind": "registered_with"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "a.iana-servers.net",
+            "attributes": {
+              "role": "nameserver"
+            },
+            "sources": []
+          },
+          "kind": "uses_nameserver"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "b.iana-servers.net",
+            "attributes": {
+              "role": "nameserver"
+            },
+            "sources": []
+          },
+          "kind": "uses_nameserver"
+        }
+      ],
+      "errors": [],
+      "started_at": "2026-12-10T13:56:41.271641Z",
+      "finished_at": "2026-12-10T13:56:41.272504Z"
+    },
+    {
+      "module": "domain.dns",
+      "status": "ok",
+      "findings": [
+        {
+          "module": "domain.dns",
+          "category": "dns_records",
+          "title": "DNS records for example.com",
+          "data": {
+            "records": {
+              "A": [
+                "1.1.1.1"
+              ],
+              "AAAA": [],
+              "MX": [
+                {
+                  "preference": 10,
+                  "exchange": "mx1.example.com"
+                },
+                {
+                  "preference": 20,
+                  "exchange": "mx2.example.com"
+                }
+              ],
+              "NS": [
+                "a.iana-servers.net",
+                "b.iana-servers.net"
+              ],
+              "TXT": [
+                "v=spf1 include:_spf.example.com ~all",
+                "google-site-verification=testtoken"
+              ],
+              "SOA": [
+                {
+                  "mname": "ns.icann.org",
+                  "rname": "noc.dns.icann.org",
+                  "serial": 2024081401,
+                  "refresh": 7200,
+                  "retry": 3600,
+                  "expire": 1209600,
+                  "minimum": 3600
+                }
+              ],
+              "CNAME": [],
+              "CAA": [
+                {
+                  "flags": 0,
+                  "tag": "issue",
+                  "value": "letsencrypt.org"
+                }
+              ]
+            },
+            "nxdomain": false
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "DNS",
+              "url": "dns://example.com",
+              "retrieved_at": "2026-12-10T13:56:41.272839Z"
+            }
+          ],
+          "fingerprint": null
+        },
+        {
+          "module": "domain.dns",
+          "category": "spf",
+          "title": "SPF policy for example.com",
+          "data": {
+            "present": true,
+            "records": [
+              "v=spf1 include:_spf.example.com ~all"
+            ],
+            "all_mechanism": "~all",
+            "includes": [
+              "_spf.example.com"
+            ],
+            "redirect": null
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "DNS",
+              "url": "dns://example.com",
+              "retrieved_at": "2026-12-10T13:56:41.272839Z"
+            }
+          ],
+          "fingerprint": null
+        },
+        {
+          "module": "domain.dns",
+          "category": "dmarc",
+          "title": "DMARC policy for example.com",
+          "data": {
+            "present": true,
+            "records": [
+              "v=DMARC1; p=reject; sp=quarantine; pct=100; rua=mailto:dmarc@example.com"
+            ],
+            "policy": "reject",
+            "subdomain_policy": "quarantine",
+            "pct": 100,
+            "rua": [
+              "mailto:dmarc@example.com"
+            ],
+            "ruf": []
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "DNS",
+              "url": "dns://_dmarc.example.com",
+              "retrieved_at": "2026-12-10T13:56:41.272847Z"
+            }
+          ],
+          "fingerprint": null
+        }
+      ],
+      "entities": [
+        {
+          "type": "domain",
+          "value": "example.com",
+          "attributes": {},
+          "sources": []
+        },
+        {
+          "type": "ip",
+          "value": "1.1.1.1",
+          "attributes": {
+            "version": 4
+          },
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "a.iana-servers.net",
+          "attributes": {
+            "role": "nameserver"
+          },
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "b.iana-servers.net",
+          "attributes": {
+            "role": "nameserver"
+          },
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "mx1.example.com",
+          "attributes": {
+            "role": "mail_server",
+            "preference": 10
+          },
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "mx2.example.com",
+          "attributes": {
+            "role": "mail_server",
+            "preference": 20
+          },
+          "sources": []
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "ip",
+            "value": "1.1.1.1",
+            "attributes": {
+              "version": 4
+            },
+            "sources": []
+          },
+          "kind": "resolves_to"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "a.iana-servers.net",
+            "attributes": {
+              "role": "nameserver"
+            },
+            "sources": []
+          },
+          "kind": "uses_nameserver"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "b.iana-servers.net",
+            "attributes": {
+              "role": "nameserver"
+            },
+            "sources": []
+          },
+          "kind": "uses_nameserver"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "mx1.example.com",
+            "attributes": {
+              "role": "mail_server",
+              "preference": 10
+            },
+            "sources": []
+          },
+          "kind": "uses_mail_server"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "mx2.example.com",
+            "attributes": {
+              "role": "mail_server",
+              "preference": 20
+            },
+            "sources": []
+          },
+          "kind": "uses_mail_server"
+        }
+      ],
+      "errors": [],
+      "started_at": "2026-12-10T13:56:41.272751Z",
+      "finished_at": "2026-12-10T13:56:41.272892Z"
+    },
+    {
+      "module": "domain.subdomains",
+      "status": "ok",
+      "findings": [
+        {
+          "module": "domain.subdomains",
+          "category": "subdomains",
+          "title": "Discovered 3 subdomain(s) in CT logs",
+          "data": {
+            "count": 3,
+            "subdomains": [
+              {
+                "name": "api.example.com",
+                "first_seen": "2025-06-20T12:30:00+00:00",
+                "last_seen": "2025-06-20T12:30:00+00:00"
+              },
+              {
+                "name": "dev.example.com",
+                "first_seen": "2024-05-01T08:00:00+00:00",
+                "last_seen": "2024-05-01T08:00:00+00:00"
+              },
+              {
+                "name": "www.example.com",
+                "first_seen": "2024-01-15T10:00:00+00:00",
+                "last_seen": "2025-06-20T12:30:00+00:00"
+              }
+            ],
+            "resolved": false
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "crt.sh",
+              "url": "https://crt.sh/?q=%25.example.com&output=json",
+              "retrieved_at": "2026-12-10T13:56:41.272908Z"
+            }
+          ],
+          "fingerprint": null
+        }
+      ],
+      "entities": [
+        {
+          "type": "domain",
+          "value": "example.com",
+          "attributes": {},
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "api.example.com",
+          "attributes": {
+            "role": "subdomain",
+            "first_seen": "2025-06-20T12:30:00+00:00",
+            "last_seen": "2025-06-20T12:30:00+00:00"
+          },
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "dev.example.com",
+          "attributes": {
+            "role": "subdomain",
+            "first_seen": "2024-05-01T08:00:00+00:00",
+            "last_seen": "2024-05-01T08:00:00+00:00"
+          },
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "www.example.com",
+          "attributes": {
+            "role": "subdomain",
+            "first_seen": "2024-01-15T10:00:00+00:00",
+            "last_seen": "2025-06-20T12:30:00+00:00"
+          },
+          "sources": []
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "api.example.com",
+            "attributes": {
+              "role": "subdomain",
+              "first_seen": "2025-06-20T12:30:00+00:00",
+              "last_seen": "2025-06-20T12:30:00+00:00"
+            },
+            "sources": []
+          },
+          "kind": "has_subdomain"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "dev.example.com",
+            "attributes": {
+              "role": "subdomain",
+              "first_seen": "2024-05-01T08:00:00+00:00",
+              "last_seen": "2024-05-01T08:00:00+00:00"
+            },
+            "sources": []
+          },
+          "kind": "has_subdomain"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "www.example.com",
+            "attributes": {
+              "role": "subdomain",
+              "first_seen": "2024-01-15T10:00:00+00:00",
+              "last_seen": "2025-06-20T12:30:00+00:00"
+            },
+            "sources": []
+          },
+          "kind": "has_subdomain"
+        }
+      ],
+      "errors": [],
+      "started_at": "2026-12-10T13:56:41.272907Z",
+      "finished_at": "2026-12-10T13:56:41.273400Z"
+    },
+    {
+      "module": "domain.tls",
+      "status": "ok",
+      "findings": [
+        {
+          "module": "domain.tls",
+          "category": "tls_certificate",
+          "title": "TLS certificate for example.com",
+          "data": {
+            "subject": {
+              "common_name": "example.com",
+              "organization": "Example Org"
+            },
+            "subject_rfc4514": "CN=example.com,O=Example Org",
+            "issuer": {
+              "common_name": "R3",
+              "organization": "Let's Encrypt"
+            },
+            "issuer_rfc4514": "CN=R3,O=Let's Encrypt",
+            "san": [
+              "example.com",
+              "portal.example.com"
+            ],
+            "san_subdomains": [
+              "portal.example.com"
+            ],
+            "not_before": "2026-10-02T07:15:00+00:00",
+            "not_after": "2026-12-31T07:15:00+00:00",
+            "days_until_expiry": 20,
+            "is_expired": false,
+            "signature_algorithm": "sha256WithRSAEncryption",
+            "key_type": "RSA",
+            "key_size": 2048
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "TLS Certificate",
+              "url": "tls://example.com:443",
+              "retrieved_at": "2026-12-10T13:56:41.288520Z"
+            }
+          ],
+          "fingerprint": null
+        }
+      ],
+      "entities": [
+        {
+          "type": "domain",
+          "value": "example.com",
+          "attributes": {},
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "portal.example.com",
+          "attributes": {
+            "role": "subdomain",
+            "source": "tls_san"
+          },
+          "sources": []
+        },
+        {
+          "type": "org",
+          "value": "Example Org",
+          "attributes": {
+            "role": "certificate_subject"
+          },
+          "sources": []
+        },
+        {
+          "type": "org",
+          "value": "Let's Encrypt",
+          "attributes": {
+            "role": "certificate_issuer"
+          },
+          "sources": []
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "portal.example.com",
+            "attributes": {
+              "role": "subdomain",
+              "source": "tls_san"
+            },
+            "sources": []
+          },
+          "kind": "has_subdomain"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "org",
+            "value": "Example Org",
+            "attributes": {
+              "role": "certificate_subject"
+            },
+            "sources": []
+          },
+          "kind": "issued_to_org"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "org",
+            "value": "Let's Encrypt",
+            "attributes": {
+              "role": "certificate_issuer"
+            },
+            "sources": []
+          },
+          "kind": "issued_by"
+        }
+      ],
+      "errors": [],
+      "started_at": "2026-12-10T13:56:41.273612Z",
+      "finished_at": "2026-12-10T13:56:41.288553Z"
+    },
+    {
+      "module": "domain.web",
+      "status": "ok",
+      "findings": [
+        {
+          "module": "domain.web",
+          "category": "web_fingerprint",
+          "title": "Web fingerprint for example.com",
+          "data": {
+            "url": "https://example.com/",
+            "status_code": 200,
+            "title": "Example Portal — Welcome",
+            "server": "nginx/1.24.0",
+            "x_powered_by": "PHP/8.3.0",
+            "cookies": [],
+            "meta_generator": "WordPress 6.5.2",
+            "scripts": [
+              "/wp-includes/js/jquery/jquery-3.7.1.min.js",
+              "https://cdn.example.net/react-dom.production.js"
+            ],
+            "stylesheets": [
+              "/wp-content/themes/demo/style.css",
+              "https://cdn.example.net/bootstrap-5.3.3.min.css"
+            ],
+            "technologies": [
+              {
+                "name": "nginx",
+                "category": "Web Server",
+                "version": "1.24.0",
+                "evidence": [
+                  "header:server"
+                ]
+              },
+              {
+                "name": "WordPress",
+                "category": "CMS",
+                "version": "6.5.2",
+                "evidence": [
+                  "meta:generator",
+                  "script",
+                  "stylesheet"
+                ]
+              },
+              {
+                "name": "React",
+                "category": "JavaScript Framework",
+                "version": null,
+                "evidence": [
+                  "script",
+                  "html"
+                ]
+              },
+              {
+                "name": "jQuery",
+                "category": "JavaScript Library",
+                "version": "3.7.1",
+                "evidence": [
+                  "script"
+                ]
+              },
+              {
+                "name": "Bootstrap",
+                "category": "CSS Framework",
+                "version": "5.3.3",
+                "evidence": [
+                  "stylesheet"
+                ]
+              },
+              {
+                "name": "PHP",
+                "category": "Programming Language",
+                "version": "8.3.0",
+                "evidence": [
+                  "header:x-powered-by"
+                ]
+              }
+            ],
+            "security_headers": {
+              "Strict-Transport-Security": {
+                "present": false,
+                "value": null
+              },
+              "Content-Security-Policy": {
+                "present": false,
+                "value": null
+              },
+              "X-Frame-Options": {
+                "present": false,
+                "value": null
+              },
+              "X-Content-Type-Options": {
+                "present": false,
+                "value": null
+              },
+              "Referrer-Policy": {
+                "present": false,
+                "value": null
+              },
+              "Permissions-Policy": {
+                "present": false,
+                "value": null
+              }
+            },
+            "missing_security_headers": [
+              "Strict-Transport-Security",
+              "Content-Security-Policy",
+              "X-Frame-Options",
+              "X-Content-Type-Options",
+              "Referrer-Policy",
+              "Permissions-Policy"
+            ]
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "Web Homepage",
+              "url": "https://example.com/",
+              "retrieved_at": "2026-12-10T13:56:41.278264Z"
+            }
+          ],
+          "fingerprint": null
+        },
+        {
+          "module": "domain.web",
+          "category": "security_headers",
+          "title": "Security headers for example.com",
+          "data": {
+            "headers": {
+              "Strict-Transport-Security": {
+                "present": false,
+                "value": null
+              },
+              "Content-Security-Policy": {
+                "present": false,
+                "value": null
+              },
+              "X-Frame-Options": {
+                "present": false,
+                "value": null
+              },
+              "X-Content-Type-Options": {
+                "present": false,
+                "value": null
+              },
+              "Referrer-Policy": {
+                "present": false,
+                "value": null
+              },
+              "Permissions-Policy": {
+                "present": false,
+                "value": null
+              }
+            },
+            "missing": [
+              "Strict-Transport-Security",
+              "Content-Security-Policy",
+              "X-Frame-Options",
+              "X-Content-Type-Options",
+              "Referrer-Policy",
+              "Permissions-Policy"
+            ]
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "Web Homepage",
+              "url": "https://example.com/",
+              "retrieved_at": "2026-12-10T13:56:41.278264Z"
+            }
+          ],
+          "fingerprint": null
+        },
+        {
+          "module": "domain.web",
+          "category": "robots_txt",
+          "title": "robots.txt status for example.com",
+          "data": {
+            "url": "https://example.com/robots.txt",
+            "present": true,
+            "status_code": 200,
+            "preview": "User-agent: *\nDisallow: /wp-admin/\n"
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "robots.txt",
+              "url": "https://example.com/robots.txt",
+              "retrieved_at": "2026-12-10T13:56:41.278931Z"
+            }
+          ],
+          "fingerprint": null
+        },
+        {
+          "module": "domain.web",
+          "category": "security_txt",
+          "title": "security.txt status for example.com",
+          "data": {
+            "url": "https://example.com/.well-known/security.txt",
+            "present": false,
+            "status_code": 404,
+            "preview": null
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "security.txt",
+              "url": "https://example.com/.well-known/security.txt",
+              "retrieved_at": "2026-12-10T13:56:41.278937Z"
+            }
+          ],
+          "fingerprint": null
+        }
+      ],
+      "entities": [
+        {
+          "type": "domain",
+          "value": "example.com",
+          "attributes": {},
+          "sources": []
+        },
+        {
+          "type": "software",
+          "value": "nginx",
+          "attributes": {
+            "category": "Web Server",
+            "version": "1.24.0",
+            "evidence": [
+              "header:server"
+            ]
+          },
+          "sources": []
+        },
+        {
+          "type": "software",
+          "value": "WordPress",
+          "attributes": {
+            "category": "CMS",
+            "version": "6.5.2",
+            "evidence": [
+              "meta:generator",
+              "script",
+              "stylesheet"
+            ]
+          },
+          "sources": []
+        },
+        {
+          "type": "software",
+          "value": "React",
+          "attributes": {
+            "category": "JavaScript Framework",
+            "version": null,
+            "evidence": [
+              "script",
+              "html"
+            ]
+          },
+          "sources": []
+        },
+        {
+          "type": "software",
+          "value": "jQuery",
+          "attributes": {
+            "category": "JavaScript Library",
+            "version": "3.7.1",
+            "evidence": [
+              "script"
+            ]
+          },
+          "sources": []
+        },
+        {
+          "type": "software",
+          "value": "Bootstrap",
+          "attributes": {
+            "category": "CSS Framework",
+            "version": "5.3.3",
+            "evidence": [
+              "stylesheet"
+            ]
+          },
+          "sources": []
+        },
+        {
+          "type": "software",
+          "value": "PHP",
+          "attributes": {
+            "category": "Programming Language",
+            "version": "8.3.0",
+            "evidence": [
+              "header:x-powered-by"
+            ]
+          },
+          "sources": []
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "software",
+            "value": "nginx",
+            "attributes": {
+              "category": "Web Server",
+              "version": "1.24.0",
+              "evidence": [
+                "header:server"
+              ]
+            },
+            "sources": []
+          },
+          "kind": "uses_technology"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "software",
+            "value": "WordPress",
+            "attributes": {
+              "category": "CMS",
+              "version": "6.5.2",
+              "evidence": [
+                "meta:generator",
+                "script",
+                "stylesheet"
+              ]
+            },
+            "sources": []
+          },
+          "kind": "uses_technology"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "software",
+            "value": "React",
+            "attributes": {
+              "category": "JavaScript Framework",
+              "version": null,
+              "evidence": [
+                "script",
+                "html"
+              ]
+            },
+            "sources": []
+          },
+          "kind": "uses_technology"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "software",
+            "value": "jQuery",
+            "attributes": {
+              "category": "JavaScript Library",
+              "version": "3.7.1",
+              "evidence": [
+                "script"
+              ]
+            },
+            "sources": []
+          },
+          "kind": "uses_technology"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "software",
+            "value": "Bootstrap",
+            "attributes": {
+              "category": "CSS Framework",
+              "version": "5.3.3",
+              "evidence": [
+                "stylesheet"
+              ]
+            },
+            "sources": []
+          },
+          "kind": "uses_technology"
+        },
+        {
+          "source": {
+            "type": "domain",
+            "value": "example.com",
+            "attributes": {},
+            "sources": []
+          },
+          "destination": {
+            "type": "software",
+            "value": "PHP",
+            "attributes": {
+              "category": "Programming Language",
+              "version": "8.3.0",
+              "evidence": [
+                "header:x-powered-by"
+              ]
+            },
+            "sources": []
+          },
+          "kind": "uses_technology"
+        }
+      ],
+      "errors": [],
+      "started_at": "2026-12-10T13:56:41.274000Z",
+      "finished_at": "2026-12-10T13:56:41.278965Z"
+    },
+    {
+      "module": "domain.wayback",
+      "status": "ok",
+      "findings": [
+        {
+          "module": "domain.wayback",
+          "category": "wayback_history",
+          "title": "Wayback Machine history for example.com",
+          "data": {
+            "total_captures": 4,
+            "first_capture": "2020-03-10T12:00:00+00:00",
+            "latest_capture": "2024-11-20T18:15:30+00:00",
+            "captures_per_year": {
+              "2020": 2,
+              "2022": 1,
+              "2024": 1
+            }
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "Wayback Machine",
+              "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&collapse=timestamp:6",
+              "retrieved_at": "2026-12-10T13:56:41.275518Z"
+            }
+          ],
+          "fingerprint": null
+        }
+      ],
+      "entities": [
+        {
+          "type": "domain",
+          "value": "example.com",
+          "attributes": {},
+          "sources": []
+        }
+      ],
+      "relationships": [],
+      "errors": [],
+      "started_at": "2026-12-10T13:56:41.275517Z",
+      "finished_at": "2026-12-10T13:56:41.280471Z"
+    },
+    {
+      "module": "ip",
+      "status": "ok",
+      "findings": [
+        {
+          "module": "ip",
+          "category": "ptr",
+          "title": "Reverse DNS for 1.1.1.1",
+          "data": {
+            "hostnames": [
+              "one.one.one.one"
+            ]
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "DNS PTR",
+              "url": "dns://1.1.1.1.in-addr.arpa",
+              "retrieved_at": "2026-12-10T13:56:41.289783Z"
+            }
+          ],
+          "fingerprint": null
+        },
+        {
+          "module": "ip",
+          "category": "asn",
+          "title": "ASN and BGP prefix for 1.1.1.1",
+          "data": {
+            "asn": 13335,
+            "asn_label": "AS13335",
+            "all_asns": [
+              13335
+            ],
+            "prefix": "1.1.1.0/24",
+            "country": "AU",
+            "registry": "apnic",
+            "allocated": "2011-08-11",
+            "as_name": "CLOUDFLARENET, US",
+            "found": true
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "Team Cymru DNS",
+              "url": "dns://1.1.1.1.origin.asn.cymru.com",
+              "retrieved_at": "2026-12-10T13:56:41.289839Z"
+            },
+            {
+              "name": "Team Cymru AS Name",
+              "url": "dns://AS13335.asn.cymru.com",
+              "retrieved_at": "2026-12-10T13:56:41.289847Z"
+            }
+          ],
+          "fingerprint": null
+        },
+        {
+          "module": "ip",
+          "category": "rdap",
+          "title": "RDAP network registration for 1.1.1.1",
+          "data": {
+            "network_name": "APNIC-LABS",
+            "handle": "1.1.1.0 - 1.1.1.255",
+            "cidrs": [
+              "1.1.1.0/24"
+            ],
+            "start_address": "1.1.1.0",
+            "end_address": "1.1.1.255",
+            "country": "AU",
+            "organization": "APNIC and Cloudflare DNS Resolver project",
+            "abuse_contact": "helpdesk@apnic.net",
+            "registered": "2011-08-11T00:00:00+00:00",
+            "last_changed": "2023-02-01T12:00:00+00:00"
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "RDAP",
+              "url": "https://rdap.org/ip/1.1.1.1",
+              "retrieved_at": "2026-12-10T13:56:41.290363Z"
+            }
+          ],
+          "fingerprint": null
+        },
+        {
+          "module": "ip",
+          "category": "geolocation",
+          "title": "Approximate geolocation for 1.1.1.1",
+          "data": {
+            "country": "Australia",
+            "country_code": "AU",
+            "region": "Queensland",
+            "city": "South Brisbane",
+            "isp": "Cloudflare, Inc.",
+            "org": "APNIC and Cloudflare DNS Resolver project",
+            "provider": "ip-api.com",
+            "note": "approximate: reflects the ISP or registration location, not a person."
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "ip-api.com",
+              "url": "http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org",
+              "retrieved_at": "2026-12-10T13:56:41.290683Z"
+            }
+          ],
+          "fingerprint": null
+        },
+        {
+          "module": "ip",
+          "category": "internetdb",
+          "title": "Public exposure (Shodan InternetDB) for 1.1.1.1",
+          "data": {
+            "found": true,
+            "ports": [
+              53,
+              80,
+              443
+            ],
+            "cpes": [
+              "cpe:/a:cloudflare:nginx"
+            ],
+            "hostnames": [
+              "one.one.one.one"
+            ],
+            "tags": [
+              "cloud",
+              "cdn"
+            ],
+            "vulns": [
+              "CVE-2024-0001"
+            ]
+          },
+          "severity": "info",
+          "sources": [
+            {
+              "name": "Shodan InternetDB",
+              "url": "https://internetdb.shodan.io/1.1.1.1",
+              "retrieved_at": "2026-12-10T13:56:41.290704Z"
+            }
+          ],
+          "fingerprint": null
+        },
+        {
+          "module": "ip",
+          "category": "reputation",
+          "title": "AbuseIPDB check skipped for 1.1.1.1",
+          "data": {
+            "skipped": true,
+            "reason": "ABUSEIPDB_API_KEY is not set."
+          },
+          "severity": "info",
+          "sources": [],
+          "fingerprint": null
+        }
+      ],
+      "entities": [
+        {
+          "type": "ip",
+          "value": "1.1.1.1",
+          "attributes": {
+            "version": 4
+          },
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "one.one.one.one",
+          "attributes": {
+            "role": "ptr"
+          },
+          "sources": []
+        },
+        {
+          "type": "asn",
+          "value": "AS13335",
+          "attributes": {
+            "number": 13335,
+            "name": "CLOUDFLARENET, US",
+            "prefix": "1.1.1.0/24",
+            "country": "AU",
+            "registry": "apnic"
+          },
+          "sources": []
+        },
+        {
+          "type": "org",
+          "value": "CLOUDFLARENET, US",
+          "attributes": {
+            "role": "asn_holder"
+          },
+          "sources": []
+        },
+        {
+          "type": "location",
+          "value": "AU",
+          "attributes": {
+            "kind": "country",
+            "source": "cymru"
+          },
+          "sources": []
+        },
+        {
+          "type": "org",
+          "value": "APNIC and Cloudflare DNS Resolver project",
+          "attributes": {
+            "role": "network_owner",
+            "cidrs": [
+              "1.1.1.0/24"
+            ]
+          },
+          "sources": []
+        },
+        {
+          "type": "location",
+          "value": "AU",
+          "attributes": {
+            "kind": "country",
+            "source": "rdap"
+          },
+          "sources": []
+        },
+        {
+          "type": "location",
+          "value": "South Brisbane, Queensland, Australia",
+          "attributes": {
+            "country": "Australia",
+            "country_code": "AU",
+            "region": "Queensland",
+            "city": "South Brisbane",
+            "approximate": true,
+            "note": "approximate: reflects the ISP or registration location, not a person."
+          },
+          "sources": []
+        },
+        {
+          "type": "hostname",
+          "value": "one.one.one.one",
+          "attributes": {
+            "role": "internetdb_hostname"
+          },
+          "sources": []
+        },
+        {
+          "type": "software",
+          "value": "cpe:/a:cloudflare:nginx",
+          "attributes": {
+            "source": "internetdb"
+          },
+          "sources": []
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "type": "ip",
+            "value": "1.1.1.1",
+            "attributes": {
+              "version": 4
+            },
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "one.one.one.one",
+            "attributes": {
+              "role": "ptr"
+            },
+            "sources": []
+          },
+          "kind": "has_ptr"
+        },
+        {
+          "source": {
+            "type": "ip",
+            "value": "1.1.1.1",
+            "attributes": {
+              "version": 4
+            },
+            "sources": []
+          },
+          "destination": {
+            "type": "asn",
+            "value": "AS13335",
+            "attributes": {
+              "number": 13335,
+              "name": "CLOUDFLARENET, US",
+              "prefix": "1.1.1.0/24",
+              "country": "AU",
+              "registry": "apnic"
+            },
+            "sources": []
+          },
+          "kind": "announced_by"
+        },
+        {
+          "source": {
+            "type": "asn",
+            "value": "AS13335",
+            "attributes": {
+              "number": 13335,
+              "name": "CLOUDFLARENET, US",
+              "prefix": "1.1.1.0/24",
+              "country": "AU",
+              "registry": "apnic"
+            },
+            "sources": []
+          },
+          "destination": {
+            "type": "org",
+            "value": "CLOUDFLARENET, US",
+            "attributes": {
+              "role": "asn_holder"
+            },
+            "sources": []
+          },
+          "kind": "owned_by"
+        },
+        {
+          "source": {
+            "type": "ip",
+            "value": "1.1.1.1",
+            "attributes": {
+              "version": 4
+            },
+            "sources": []
+          },
+          "destination": {
+            "type": "org",
+            "value": "APNIC and Cloudflare DNS Resolver project",
+            "attributes": {
+              "role": "network_owner",
+              "cidrs": [
+                "1.1.1.0/24"
+              ]
+            },
+            "sources": []
+          },
+          "kind": "owned_by"
+        },
+        {
+          "source": {
+            "type": "ip",
+            "value": "1.1.1.1",
+            "attributes": {
+              "version": 4
+            },
+            "sources": []
+          },
+          "destination": {
+            "type": "location",
+            "value": "South Brisbane, Queensland, Australia",
+            "attributes": {
+              "country": "Australia",
+              "country_code": "AU",
+              "region": "Queensland",
+              "city": "South Brisbane",
+              "approximate": true,
+              "note": "approximate: reflects the ISP or registration location, not a person."
+            },
+            "sources": []
+          },
+          "kind": "located_in"
+        },
+        {
+          "source": {
+            "type": "ip",
+            "value": "1.1.1.1",
+            "attributes": {
+              "version": 4
+            },
+            "sources": []
+          },
+          "destination": {
+            "type": "hostname",
+            "value": "one.one.one.one",
+            "attributes": {
+              "role": "internetdb_hostname"
+            },
+            "sources": []
+          },
+          "kind": "associated_with"
+        },
+        {
+          "source": {
+            "type": "ip",
+            "value": "1.1.1.1",
+            "attributes": {
+              "version": 4
+            },
+            "sources": []
+          },
+          "destination": {
+            "type": "software",
+            "value": "cpe:/a:cloudflare:nginx",
+            "attributes": {
+              "source": "internetdb"
+            },
+            "sources": []
+          },
+          "kind": "observed_software"
+        }
+      ],
+      "errors": [],
+      "started_at": "2026-12-10T13:56:41.289661Z",
+      "finished_at": "2026-12-10T13:56:41.294369Z"
+    }
+  ]
+}

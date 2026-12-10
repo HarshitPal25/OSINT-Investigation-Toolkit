@@ -7,7 +7,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from osint_toolkit import __version__
 
-DEFAULT_USER_AGENT = f"osint-toolkit/{__version__} (+https://github.com/Harshit/osint-toolkit)"
+DEFAULT_USER_AGENT = (
+    f"osint-toolkit/{__version__} (+https://github.com/HarshitPal25/OSINT-Investigation-Toolkit)"
+)
 
 
 def default_db_path() -> Path:

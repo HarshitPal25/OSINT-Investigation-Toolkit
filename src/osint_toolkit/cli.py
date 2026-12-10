@@ -66,7 +66,11 @@ class ReportFormat(StrEnum):
 
 app = typer.Typer(
     name="osint",
-    help="Passive OSINT investigation toolkit for domains, IP addresses, and files.",
+    help=(
+        "Passive OSINT investigation toolkit for domains, IP addresses, and files. "
+        "Use only on targets you own or have written permission to assess."
+    ),
+    epilog="Exit codes: 0 = success, 1 = partial results/module errors, 2 = invalid input.",
     no_args_is_help=True,
 )
 
@@ -94,10 +98,6 @@ def _version_callback(value: bool) -> None:
     if value:
         typer.echo(f"osint-toolkit {__version__}")
         raise typer.Exit()
-
-
-def _not_implemented() -> None:
-    Console().print("not implemented yet")
 
 
 def _extract_ip_from_result(result: ModuleResult) -> str:

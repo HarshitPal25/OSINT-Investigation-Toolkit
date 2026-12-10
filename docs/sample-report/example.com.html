@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OSINT Investigation Report — example.com</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --high-bg: #fee2e2;
+      --high-fg: #991b1b;
+      --med-bg: #ffedd5;
+      --med-fg: #9a3412;
+      --low-bg: #fef9c3;
+      --low-fg: #854d0e;
+      --info-bg: #e0f2fe;
+      --info-fg: #075985;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header.report-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 17px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    h3 {
+      margin: 16px 0 8px 0;
+      font-size: 15px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-standard { background: var(--info-bg); color: var(--info-fg); }
+    .badge-passive-only { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-high { background: var(--high-bg); color: var(--high-fg); }
+    .badge-medium { background: var(--med-bg); color: var(--med-fg); }
+    .badge-low { background: var(--low-bg); color: var(--low-fg); }
+    .badge-info { background: var(--info-bg); color: var(--info-fg); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-partial { background: var(--low-bg); color: var(--low-fg); }
+    .badge-error { background: var(--high-bg); color: var(--high-fg); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      break-inside: avoid;
+    }
+
+    .card-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .card-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    section.panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      break-inside: avoid;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    pre.data-block {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 8px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .error-list {
+      margin: 8px 0;
+      padding: 10px 14px;
+      background: var(--high-bg);
+      color: var(--high-fg);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .error-list ul {
+      margin: 4px 0 0 18px;
+      padding: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    footer.report-footer {
+      margin-top: 24px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      break-inside: avoid;
+    }
+
+    @media print {
+      @page {
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 12px;
+      }
+      header.report-header,
+      .card,
+      section.panel,
+      footer.report-footer {
+        box-shadow: none;
+        border-color: #cbd5e1;
+      }
+      section.panel {
+        break-inside: auto;
+      }
+      tr, .card, header.report-header, footer.report-footer {
+        break-inside: avoid;
+      }
+      a {
+        color: #0f172a;
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="report-header">
+      <div class="header-top">
+        <h1>OSINT Report: example.com</h1>
+        <span class="badge badge-standard">standard</span>
+      </div>
+      <div class="meta-row">
+        <span><strong>Target Type:</strong> domain</span>
+        <span><strong>Started (UTC):</strong> 2026-12-10T13:56:41.271215+00:00</span>
+        <span><strong>Finished (UTC):</strong> 2026-12-10T13:56:41.296614+00:00</span>
+        <span><strong>Tool Version:</strong> osint-toolkit 0.1.0</span>
+      </div>
+    </header>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Modules Run</div>
+        <div class="card-value">7</div>
+        <div class="card-sub">
+          OK: 7 · Partial: 0 · Error: 0
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Findings</div>
+        <div class="card-value">17</div>
+        <div class="card-sub">
+          Entities: 26 · Relationships: 25
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Notable Findings</div>
+        <div class="card-value">6</div>
+        <div class="card-sub">
+          High: 0 ·
+          Med: 1 ·
+          Low: 4 ·
+          Info: 1
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Sources Cited</div>
+        <div class="card-value">15</div>
+        <div class="card-sub">Schema v1.0</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Notable Findings</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 100px;">Severity</th>
+            <th style="width: 240px;">Finding</th>
+            <th>Explanation</th>
+            <th style="width: 240px;">Evidence Source(s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-medium">medium</span></td>
+            <td><strong>1 CVE(s) observed in Shodan InternetDB</strong></td>
+            <td>InternetDB lists CVE ID(s) on investigated IP(s): CVE-2024-0001.</td>
+            <td>
+                  <div>
+                      <a href="https://internetdb.shodan.io/1.1.1.1" target="_blank" rel="noopener noreferrer">Shodan InternetDB</a>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-low">low</span></td>
+            <td><strong>TLS certificate expires in 20 day(s)</strong></td>
+            <td>The TLS certificate expires within 20 day(s) (&lt;= 30 days).</td>
+            <td>
+                  <div>
+                      <span>TLS Certificate (<code>tls://example.com:443</code>)</span>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-low">low</span></td>
+            <td><strong>1 subdomain(s) use internal/dev naming</strong></td>
+            <td>Subdomain(s) match sensitive/non-prod keywords: dev.example.com.</td>
+            <td>
+                  <div>
+                      <a href="https://crt.sh/?q=%25.example.com&amp;output=json" target="_blank" rel="noopener noreferrer">crt.sh</a>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-low">low</span></td>
+            <td><strong>HSTS or CSP header missing</strong></td>
+            <td>Missing HTTP security header(s): Strict-Transport-Security, Content-Security-Policy.</td>
+            <td>
+                  <div>
+                      <a href="https://example.com/" target="_blank" rel="noopener noreferrer">Web Homepage</a>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-low">low</span></td>
+            <td><strong>Server header exposes software version</strong></td>
+            <td>HTTP Server header &#39;nginx/1.24.0&#39; exposes a software version.</td>
+            <td>
+                  <div>
+                      <a href="https://example.com/" target="_blank" rel="noopener noreferrer">Web Homepage</a>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-info">info</span></td>
+            <td><strong>security.txt not published</strong></td>
+            <td>No /.well-known/security.txt vulnerability disclosure policy was found.</td>
+            <td>
+                  <div>
+                      <a href="https://example.com/.well-known/security.txt" target="_blank" rel="noopener noreferrer">security.txt</a>
+                  </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="header-top">
+        <h2 style="border-bottom: none; margin-bottom: 4px; padding-bottom: 0;">Module: domain.rdap</h2>
+        <span class="badge badge-ok">ok</span>
+      </div>
+
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 150px;">Category</th>
+            <th style="width: 220px;">Title</th>
+            <th style="width: 90px;">Severity</th>
+            <th>Details</th>
+            <th style="width: 180px;">Sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>registration</code></td>
+            <td>Registration data for example.com</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;registrar&#34;: &#34;Example Registrar, Inc.&#34;,
+  &#34;created&#34;: &#34;1995-08-14T04:00:00+00:00&#34;,
+  &#34;updated&#34;: &#34;2024-08-14T07:01:34+00:00&#34;,
+  &#34;expires&#34;: &#34;2027-08-13T04:00:00+00:00&#34;,
+  &#34;domain_age_days&#34;: 11441,
+  &#34;status&#34;: [
+    &#34;client delete prohibited&#34;,
+    &#34;client transfer prohibited&#34;,
+    &#34;client update prohibited&#34;
+  ],
+  &#34;nameservers&#34;: [
+    &#34;a.iana-servers.net&#34;,
+    &#34;b.iana-servers.net&#34;
+  ],
+  &#34;registrant&#34;: null
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <a href="https://rdap.org/domain/example.com" target="_blank" rel="noopener noreferrer">RDAP</a>
+                  </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <div class="header-top">
+        <h2 style="border-bottom: none; margin-bottom: 4px; padding-bottom: 0;">Module: domain.dns</h2>
+        <span class="badge badge-ok">ok</span>
+      </div>
+
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 150px;">Category</th>
+            <th style="width: 220px;">Title</th>
+            <th style="width: 90px;">Severity</th>
+            <th>Details</th>
+            <th style="width: 180px;">Sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>dns_records</code></td>
+            <td>DNS records for example.com</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;records&#34;: {
+    &#34;A&#34;: [
+      &#34;1.1.1.1&#34;
+    ],
+    &#34;AAAA&#34;: [],
+    &#34;MX&#34;: [
+      {
+        &#34;preference&#34;: 10,
+        &#34;exchange&#34;: &#34;mx1.example.com&#34;
+      },
+      {
+        &#34;preference&#34;: 20,
+        &#34;exchange&#34;: &#34;mx2.example.com&#34;
+      }
+    ],
+    &#34;NS&#34;: [
+      &#34;a.iana-servers.net&#34;,
+      &#34;b.iana-servers.net&#34;
+    ],
+    &#34;TXT&#34;: [
+      &#34;v=spf1 include:_spf.example.com ~all&#34;,
+      &#34;google-site-verification=testtoken&#34;
+    ],
+    &#34;SOA&#34;: [
+      {
+        &#34;mname&#34;: &#34;ns.icann.org&#34;,
+        &#34;rname&#34;: &#34;noc.dns.icann.org&#34;,
+        &#34;serial&#34;: 2024081401,
+        &#34;refresh&#34;: 7200,
+        &#34;retry&#34;: 3600,
+        &#34;expire&#34;: 1209600,
+        &#34;minimum&#34;: 3600
+      }
+    ],
+    &#34;CNAME&#34;: [],
+    &#34;CAA&#34;: [
+      {
+        &#34;flags&#34;: 0,
+        &#34;tag&#34;: &#34;issue&#34;,
+        &#34;value&#34;: &#34;letsencrypt.org&#34;
+      }
+    ]
+  },
+  &#34;nxdomain&#34;: false
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <span>DNS</span>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><code>spf</code></td>
+            <td>SPF policy for example.com</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;present&#34;: true,
+  &#34;records&#34;: [
+    &#34;v=spf1 include:_spf.example.com ~all&#34;
+  ],
+  &#34;all_mechanism&#34;: &#34;~all&#34;,
+  &#34;includes&#34;: [
+    &#34;_spf.example.com&#34;
+  ],
+  &#34;redirect&#34;: null
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <span>DNS</span>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><code>dmarc</code></td>
+            <td>DMARC policy for example.com</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;present&#34;: true,
+  &#34;records&#34;: [
+    &#34;v=DMARC1; p=reject; sp=quarantine; pct=100; rua=mailto:dmarc@example.com&#34;
+  ],
+  &#34;policy&#34;: &#34;reject&#34;,
+  &#34;subdomain_policy&#34;: &#34;quarantine&#34;,
+  &#34;pct&#34;: 100,
+  &#34;rua&#34;: [
+    &#34;mailto:dmarc@example.com&#34;
+  ],
+  &#34;ruf&#34;: []
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <span>DNS</span>
+                  </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <div class="header-top">
+        <h2 style="border-bottom: none; margin-bottom: 4px; padding-bottom: 0;">Module: domain.subdomains</h2>
+        <span class="badge badge-ok">ok</span>
+      </div>
+
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 150px;">Category</th>
+            <th style="width: 220px;">Title</th>
+            <th style="width: 90px;">Severity</th>
+            <th>Details</th>
+            <th style="width: 180px;">Sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>subdomains</code></td>
+            <td>Discovered 3 subdomain(s) in CT logs</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;count&#34;: 3,
+  &#34;subdomains&#34;: [
+    {
+      &#34;name&#34;: &#34;api.example.com&#34;,
+      &#34;first_seen&#34;: &#34;2025-06-20T12:30:00+00:00&#34;,
+      &#34;last_seen&#34;: &#34;2025-06-20T12:30:00+00:00&#34;
+    },
+    {
+      &#34;name&#34;: &#34;dev.example.com&#34;,
+      &#34;first_seen&#34;: &#34;2024-05-01T08:00:00+00:00&#34;,
+      &#34;last_seen&#34;: &#34;2024-05-01T08:00:00+00:00&#34;
+    },
+    {
+      &#34;name&#34;: &#34;www.example.com&#34;,
+      &#34;first_seen&#34;: &#34;2024-01-15T10:00:00+00:00&#34;,
+      &#34;last_seen&#34;: &#34;2025-06-20T12:30:00+00:00&#34;
+    }
+  ],
+  &#34;resolved&#34;: false
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <a href="https://crt.sh/?q=%25.example.com&amp;output=json" target="_blank" rel="noopener noreferrer">crt.sh</a>
+                  </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <div class="header-top">
+        <h2 style="border-bottom: none; margin-bottom: 4px; padding-bottom: 0;">Module: domain.tls</h2>
+        <span class="badge badge-ok">ok</span>
+      </div>
+
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 150px;">Category</th>
+            <th style="width: 220px;">Title</th>
+            <th style="width: 90px;">Severity</th>
+            <th>Details</th>
+            <th style="width: 180px;">Sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>tls_certificate</code></td>
+            <td>TLS certificate for example.com</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;subject&#34;: {
+    &#34;common_name&#34;: &#34;example.com&#34;,
+    &#34;organization&#34;: &#34;Example Org&#34;
+  },
+  &#34;subject_rfc4514&#34;: &#34;CN=example.com,O=Example Org&#34;,
+  &#34;issuer&#34;: {
+    &#34;common_name&#34;: &#34;R3&#34;,
+    &#34;organization&#34;: &#34;Let&#39;s Encrypt&#34;
+  },
+  &#34;issuer_rfc4514&#34;: &#34;CN=R3,O=Let&#39;s Encrypt&#34;,
+  &#34;san&#34;: [
+    &#34;example.com&#34;,
+    &#34;portal.example.com&#34;
+  ],
+  &#34;san_subdomains&#34;: [
+    &#34;portal.example.com&#34;
+  ],
+  &#34;not_before&#34;: &#34;2026-10-02T07:15:00+00:00&#34;,
+  &#34;not_after&#34;: &#34;2026-12-31T07:15:00+00:00&#34;,
+  &#34;days_until_expiry&#34;: 20,
+  &#34;is_expired&#34;: false,
+  &#34;signature_algorithm&#34;: &#34;sha256WithRSAEncryption&#34;,
+  &#34;key_type&#34;: &#34;RSA&#34;,
+  &#34;key_size&#34;: 2048
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <span>TLS Certificate</span>
+                  </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <div class="header-top">
+        <h2 style="border-bottom: none; margin-bottom: 4px; padding-bottom: 0;">Module: domain.web</h2>
+        <span class="badge badge-ok">ok</span>
+      </div>
+
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 150px;">Category</th>
+            <th style="width: 220px;">Title</th>
+            <th style="width: 90px;">Severity</th>
+            <th>Details</th>
+            <th style="width: 180px;">Sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>web_fingerprint</code></td>
+            <td>Web fingerprint for example.com</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;url&#34;: &#34;https://example.com/&#34;,
+  &#34;status_code&#34;: 200,
+  &#34;title&#34;: &#34;Example Portal \u2014 Welcome&#34;,
+  &#34;server&#34;: &#34;nginx/1.24.0&#34;,
+  &#34;x_powered_by&#34;: &#34;PHP/8.3.0&#34;,
+  &#34;cookies&#34;: [],
+  &#34;meta_generator&#34;: &#34;WordPress 6.5.2&#34;,
+  &#34;scripts&#34;: [
+    &#34;/wp-includes/js/jquery/jquery-3.7.1.min.js&#34;,
+    &#34;https://cdn.example.net/react-dom.production.js&#34;
+  ],
+  &#34;stylesheets&#34;: [
+    &#34;/wp-content/themes/demo/style.css&#34;,
+    &#34;https://cdn.example.net/bootstrap-5.3.3.min.css&#34;
+  ],
+  &#34;technologies&#34;: [
+    {
+      &#34;name&#34;: &#34;nginx&#34;,
+      &#34;category&#34;: &#34;Web Server&#34;,
+      &#34;version&#34;: &#34;1.24.0&#34;,
+      &#34;evidence&#34;: [
+        &#34;header:server&#34;
+      ]
+    },
+    {
+      &#34;name&#34;: &#34;WordPress&#34;,
+      &#34;category&#34;: &#34;CMS&#34;,
+      &#34;version&#34;: &#34;6.5.2&#34;,
+      &#34;evidence&#34;: [
+        &#34;meta:generator&#34;,
+        &#34;script&#34;,
+        &#34;stylesheet&#34;
+      ]
+    },
+    {
+      &#34;name&#34;: &#34;React&#34;,
+      &#34;category&#34;: &#34;JavaScript Framework&#34;,
+      &#34;version&#34;: null,
+      &#34;evidence&#34;: [
+        &#34;script&#34;,
+        &#34;html&#34;
+      ]
+    },
+    {
+      &#34;name&#34;: &#34;jQuery&#34;,
+      &#34;category&#34;: &#34;JavaScript Library&#34;,
+      &#34;version&#34;: &#34;3.7.1&#34;,
+      &#34;evidence&#34;: [
+        &#34;script&#34;
+      ]
+    },
+    {
+      &#34;name&#34;: &#34;Bootstrap&#34;,
+      &#34;category&#34;: &#34;CSS Framework&#34;,
+      &#34;version&#34;: &#34;5.3.3&#34;,
+      &#34;evidence&#34;: [
+        &#34;stylesheet&#34;
+      ]
+    },
+    {
+      &#34;name&#34;: &#34;PHP&#34;,
+      &#34;category&#34;: &#34;Programming Language&#34;,
+      &#34;version&#34;: &#34;8.3.0&#34;,
+      &#34;evidence&#34;: [
+        &#34;header:x-powered-by&#34;
+      ]
+    }
+  ],
+  &#34;security_headers&#34;: {
+    &#34;Strict-Transport-Security&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    },
+    &#34;Content-Security-Policy&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    },
+    &#34;X-Frame-Options&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    },
+    &#34;X-Content-Type-Options&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    },
+    &#34;Referrer-Policy&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    },
+    &#34;Permissions-Policy&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    }
+  },
+  &#34;missing_security_headers&#34;: [
+    &#34;Strict-Transport-Security&#34;,
+    &#34;Content-Security-Policy&#34;,
+    &#34;X-Frame-Options&#34;,
+    &#34;X-Content-Type-Options&#34;,
+    &#34;Referrer-Policy&#34;,
+    &#34;Permissions-Policy&#34;
+  ]
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <a href="https://example.com/" target="_blank" rel="noopener noreferrer">Web Homepage</a>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><code>security_headers</code></td>
+            <td>Security headers for example.com</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;headers&#34;: {
+    &#34;Strict-Transport-Security&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    },
+    &#34;Content-Security-Policy&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    },
+    &#34;X-Frame-Options&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    },
+    &#34;X-Content-Type-Options&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    },
+    &#34;Referrer-Policy&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    },
+    &#34;Permissions-Policy&#34;: {
+      &#34;present&#34;: false,
+      &#34;value&#34;: null
+    }
+  },
+  &#34;missing&#34;: [
+    &#34;Strict-Transport-Security&#34;,
+    &#34;Content-Security-Policy&#34;,
+    &#34;X-Frame-Options&#34;,
+    &#34;X-Content-Type-Options&#34;,
+    &#34;Referrer-Policy&#34;,
+    &#34;Permissions-Policy&#34;
+  ]
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <a href="https://example.com/" target="_blank" rel="noopener noreferrer">Web Homepage</a>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><code>robots_txt</code></td>
+            <td>robots.txt status for example.com</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;url&#34;: &#34;https://example.com/robots.txt&#34;,
+  &#34;present&#34;: true,
+  &#34;status_code&#34;: 200,
+  &#34;preview&#34;: &#34;User-agent: *\nDisallow: /wp-admin/\n&#34;
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <a href="https://example.com/robots.txt" target="_blank" rel="noopener noreferrer">robots.txt</a>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><code>security_txt</code></td>
+            <td>security.txt status for example.com</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;url&#34;: &#34;https://example.com/.well-known/security.txt&#34;,
+  &#34;present&#34;: false,
+  &#34;status_code&#34;: 404,
+  &#34;preview&#34;: null
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <a href="https://example.com/.well-known/security.txt" target="_blank" rel="noopener noreferrer">security.txt</a>
+                  </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <div class="header-top">
+        <h2 style="border-bottom: none; margin-bottom: 4px; padding-bottom: 0;">Module: domain.wayback</h2>
+        <span class="badge badge-ok">ok</span>
+      </div>
+
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 150px;">Category</th>
+            <th style="width: 220px;">Title</th>
+            <th style="width: 90px;">Severity</th>
+            <th>Details</th>
+            <th style="width: 180px;">Sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>wayback_history</code></td>
+            <td>Wayback Machine history for example.com</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;total_captures&#34;: 4,
+  &#34;first_capture&#34;: &#34;2020-03-10T12:00:00+00:00&#34;,
+  &#34;latest_capture&#34;: &#34;2024-11-20T18:15:30+00:00&#34;,
+  &#34;captures_per_year&#34;: {
+    &#34;2020&#34;: 2,
+    &#34;2022&#34;: 1,
+    &#34;2024&#34;: 1
+  }
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <a href="https://web.archive.org/cdx/search/cdx?url=example.com&amp;output=json&amp;collapse=timestamp:6" target="_blank" rel="noopener noreferrer">Wayback Machine</a>
+                  </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <div class="header-top">
+        <h2 style="border-bottom: none; margin-bottom: 4px; padding-bottom: 0;">Module: ip</h2>
+        <span class="badge badge-ok">ok</span>
+      </div>
+
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 150px;">Category</th>
+            <th style="width: 220px;">Title</th>
+            <th style="width: 90px;">Severity</th>
+            <th>Details</th>
+            <th style="width: 180px;">Sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ptr</code></td>
+            <td>Reverse DNS for 1.1.1.1</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;hostnames&#34;: [
+    &#34;one.one.one.one&#34;
+  ]
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <span>DNS PTR</span>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><code>asn</code></td>
+            <td>ASN and BGP prefix for 1.1.1.1</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;asn&#34;: 13335,
+  &#34;asn_label&#34;: &#34;AS13335&#34;,
+  &#34;all_asns&#34;: [
+    13335
+  ],
+  &#34;prefix&#34;: &#34;1.1.1.0/24&#34;,
+  &#34;country&#34;: &#34;AU&#34;,
+  &#34;registry&#34;: &#34;apnic&#34;,
+  &#34;allocated&#34;: &#34;2011-08-11&#34;,
+  &#34;as_name&#34;: &#34;CLOUDFLARENET, US&#34;,
+  &#34;found&#34;: true
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <span>Team Cymru DNS</span>
+                  </div>
+                  <div>
+                      <span>Team Cymru AS Name</span>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><code>rdap</code></td>
+            <td>RDAP network registration for 1.1.1.1</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;network_name&#34;: &#34;APNIC-LABS&#34;,
+  &#34;handle&#34;: &#34;1.1.1.0 - 1.1.1.255&#34;,
+  &#34;cidrs&#34;: [
+    &#34;1.1.1.0/24&#34;
+  ],
+  &#34;start_address&#34;: &#34;1.1.1.0&#34;,
+  &#34;end_address&#34;: &#34;1.1.1.255&#34;,
+  &#34;country&#34;: &#34;AU&#34;,
+  &#34;organization&#34;: &#34;APNIC and Cloudflare DNS Resolver project&#34;,
+  &#34;abuse_contact&#34;: &#34;helpdesk@apnic.net&#34;,
+  &#34;registered&#34;: &#34;2011-08-11T00:00:00+00:00&#34;,
+  &#34;last_changed&#34;: &#34;2023-02-01T12:00:00+00:00&#34;
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <a href="https://rdap.org/ip/1.1.1.1" target="_blank" rel="noopener noreferrer">RDAP</a>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><code>geolocation</code></td>
+            <td>Approximate geolocation for 1.1.1.1</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;country&#34;: &#34;Australia&#34;,
+  &#34;country_code&#34;: &#34;AU&#34;,
+  &#34;region&#34;: &#34;Queensland&#34;,
+  &#34;city&#34;: &#34;South Brisbane&#34;,
+  &#34;isp&#34;: &#34;Cloudflare, Inc.&#34;,
+  &#34;org&#34;: &#34;APNIC and Cloudflare DNS Resolver project&#34;,
+  &#34;provider&#34;: &#34;ip-api.com&#34;,
+  &#34;note&#34;: &#34;approximate: reflects the ISP or registration location, not a person.&#34;
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <a href="http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org" target="_blank" rel="noopener noreferrer">ip-api.com</a>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><code>internetdb</code></td>
+            <td>Public exposure (Shodan InternetDB) for 1.1.1.1</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;found&#34;: true,
+  &#34;ports&#34;: [
+    53,
+    80,
+    443
+  ],
+  &#34;cpes&#34;: [
+    &#34;cpe:/a:cloudflare:nginx&#34;
+  ],
+  &#34;hostnames&#34;: [
+    &#34;one.one.one.one&#34;
+  ],
+  &#34;tags&#34;: [
+    &#34;cloud&#34;,
+    &#34;cdn&#34;
+  ],
+  &#34;vulns&#34;: [
+    &#34;CVE-2024-0001&#34;
+  ]
+}</pre>
+            </td>
+            <td>
+                  <div>
+                      <a href="https://internetdb.shodan.io/1.1.1.1" target="_blank" rel="noopener noreferrer">Shodan InternetDB</a>
+                  </div>
+            </td>
+          </tr>
+          <tr>
+            <td><code>reputation</code></td>
+            <td>AbuseIPDB check skipped for 1.1.1.1</td>
+            <td><span class="badge badge-info">info</span></td>
+            <td>
+              <pre class="data-block">{
+  &#34;skipped&#34;: true,
+  &#34;reason&#34;: &#34;ABUSEIPDB_API_KEY is not set.&#34;
+}</pre>
+            </td>
+            <td>
+                <span class="muted">-</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Entities by Type</h2>
+        <h3>domain (1)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 280px;">Value</th>
+              <th>Attributes</th>
+              <th style="width: 200px;">Sources</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>example.com</code></td>
+              <td>
+                <span class="muted">-</span>
+              </td>
+              <td>RDAP, DNS, DNS, crt.sh, TLS Certificate, Web Homepage, robots.txt, security.txt, Wayback Machine</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>org (5)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 280px;">Value</th>
+              <th>Attributes</th>
+              <th style="width: 200px;">Sources</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Example Registrar, Inc.</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;registrar&#34;
+}</pre>
+              </td>
+              <td>RDAP</td>
+            </tr>
+            <tr>
+              <td><code>Example Org</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;certificate_subject&#34;
+}</pre>
+              </td>
+              <td>TLS Certificate</td>
+            </tr>
+            <tr>
+              <td><code>Let&#39;s Encrypt</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;certificate_issuer&#34;
+}</pre>
+              </td>
+              <td>TLS Certificate</td>
+            </tr>
+            <tr>
+              <td><code>CLOUDFLARENET, US</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;asn_holder&#34;
+}</pre>
+              </td>
+              <td>DNS PTR, Team Cymru DNS, Team Cymru AS Name, RDAP, ip-api.com, Shodan InternetDB</td>
+            </tr>
+            <tr>
+              <td><code>APNIC and Cloudflare DNS Resolver project</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;network_owner&#34;,
+  &#34;cidrs&#34;: [
+    &#34;1.1.1.0/24&#34;
+  ]
+}</pre>
+              </td>
+              <td>DNS PTR, Team Cymru DNS, Team Cymru AS Name, RDAP, ip-api.com, Shodan InternetDB</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>hostname (9)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 280px;">Value</th>
+              <th>Attributes</th>
+              <th style="width: 200px;">Sources</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>a.iana-servers.net</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;nameserver&#34;
+}</pre>
+              </td>
+              <td>RDAP, DNS, DNS</td>
+            </tr>
+            <tr>
+              <td><code>b.iana-servers.net</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;nameserver&#34;
+}</pre>
+              </td>
+              <td>RDAP, DNS, DNS</td>
+            </tr>
+            <tr>
+              <td><code>mx1.example.com</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;mail_server&#34;,
+  &#34;preference&#34;: 10
+}</pre>
+              </td>
+              <td>DNS, DNS</td>
+            </tr>
+            <tr>
+              <td><code>mx2.example.com</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;mail_server&#34;,
+  &#34;preference&#34;: 20
+}</pre>
+              </td>
+              <td>DNS, DNS</td>
+            </tr>
+            <tr>
+              <td><code>api.example.com</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;subdomain&#34;,
+  &#34;first_seen&#34;: &#34;2025-06-20T12:30:00+00:00&#34;,
+  &#34;last_seen&#34;: &#34;2025-06-20T12:30:00+00:00&#34;
+}</pre>
+              </td>
+              <td>crt.sh</td>
+            </tr>
+            <tr>
+              <td><code>dev.example.com</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;subdomain&#34;,
+  &#34;first_seen&#34;: &#34;2024-05-01T08:00:00+00:00&#34;,
+  &#34;last_seen&#34;: &#34;2024-05-01T08:00:00+00:00&#34;
+}</pre>
+              </td>
+              <td>crt.sh</td>
+            </tr>
+            <tr>
+              <td><code>www.example.com</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;subdomain&#34;,
+  &#34;first_seen&#34;: &#34;2024-01-15T10:00:00+00:00&#34;,
+  &#34;last_seen&#34;: &#34;2025-06-20T12:30:00+00:00&#34;
+}</pre>
+              </td>
+              <td>crt.sh</td>
+            </tr>
+            <tr>
+              <td><code>portal.example.com</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;subdomain&#34;,
+  &#34;source&#34;: &#34;tls_san&#34;
+}</pre>
+              </td>
+              <td>TLS Certificate</td>
+            </tr>
+            <tr>
+              <td><code>one.one.one.one</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;role&#34;: &#34;ptr&#34;
+}</pre>
+              </td>
+              <td>DNS PTR, Team Cymru DNS, Team Cymru AS Name, RDAP, ip-api.com, Shodan InternetDB</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>ip (1)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 280px;">Value</th>
+              <th>Attributes</th>
+              <th style="width: 200px;">Sources</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>1.1.1.1</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;version&#34;: 4
+}</pre>
+              </td>
+              <td>DNS, DNS, DNS PTR, Team Cymru DNS, Team Cymru AS Name, RDAP, ip-api.com, Shodan InternetDB</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>software (7)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 280px;">Value</th>
+              <th>Attributes</th>
+              <th style="width: 200px;">Sources</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>nginx</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;category&#34;: &#34;Web Server&#34;,
+  &#34;version&#34;: &#34;1.24.0&#34;,
+  &#34;evidence&#34;: [
+    &#34;header:server&#34;
+  ]
+}</pre>
+              </td>
+              <td>Web Homepage, robots.txt, security.txt</td>
+            </tr>
+            <tr>
+              <td><code>WordPress</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;category&#34;: &#34;CMS&#34;,
+  &#34;version&#34;: &#34;6.5.2&#34;,
+  &#34;evidence&#34;: [
+    &#34;meta:generator&#34;,
+    &#34;script&#34;,
+    &#34;stylesheet&#34;
+  ]
+}</pre>
+              </td>
+              <td>Web Homepage, robots.txt, security.txt</td>
+            </tr>
+            <tr>
+              <td><code>React</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;category&#34;: &#34;JavaScript Framework&#34;,
+  &#34;version&#34;: null,
+  &#34;evidence&#34;: [
+    &#34;script&#34;,
+    &#34;html&#34;
+  ]
+}</pre>
+              </td>
+              <td>Web Homepage, robots.txt, security.txt</td>
+            </tr>
+            <tr>
+              <td><code>jQuery</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;category&#34;: &#34;JavaScript Library&#34;,
+  &#34;version&#34;: &#34;3.7.1&#34;,
+  &#34;evidence&#34;: [
+    &#34;script&#34;
+  ]
+}</pre>
+              </td>
+              <td>Web Homepage, robots.txt, security.txt</td>
+            </tr>
+            <tr>
+              <td><code>Bootstrap</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;category&#34;: &#34;CSS Framework&#34;,
+  &#34;version&#34;: &#34;5.3.3&#34;,
+  &#34;evidence&#34;: [
+    &#34;stylesheet&#34;
+  ]
+}</pre>
+              </td>
+              <td>Web Homepage, robots.txt, security.txt</td>
+            </tr>
+            <tr>
+              <td><code>PHP</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;category&#34;: &#34;Programming Language&#34;,
+  &#34;version&#34;: &#34;8.3.0&#34;,
+  &#34;evidence&#34;: [
+    &#34;header:x-powered-by&#34;
+  ]
+}</pre>
+              </td>
+              <td>Web Homepage, robots.txt, security.txt</td>
+            </tr>
+            <tr>
+              <td><code>cpe:/a:cloudflare:nginx</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;source&#34;: &#34;internetdb&#34;
+}</pre>
+              </td>
+              <td>DNS PTR, Team Cymru DNS, Team Cymru AS Name, RDAP, ip-api.com, Shodan InternetDB</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>asn (1)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 280px;">Value</th>
+              <th>Attributes</th>
+              <th style="width: 200px;">Sources</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AS13335</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;number&#34;: 13335,
+  &#34;name&#34;: &#34;CLOUDFLARENET, US&#34;,
+  &#34;prefix&#34;: &#34;1.1.1.0/24&#34;,
+  &#34;country&#34;: &#34;AU&#34;,
+  &#34;registry&#34;: &#34;apnic&#34;
+}</pre>
+              </td>
+              <td>DNS PTR, Team Cymru DNS, Team Cymru AS Name, RDAP, ip-api.com, Shodan InternetDB</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>location (2)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 280px;">Value</th>
+              <th>Attributes</th>
+              <th style="width: 200px;">Sources</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AU</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;kind&#34;: &#34;country&#34;,
+  &#34;source&#34;: &#34;cymru&#34;
+}</pre>
+              </td>
+              <td>DNS PTR, Team Cymru DNS, Team Cymru AS Name, RDAP, ip-api.com, Shodan InternetDB</td>
+            </tr>
+            <tr>
+              <td><code>South Brisbane, Queensland, Australia</code></td>
+              <td>
+                <pre class="data-block">{
+  &#34;country&#34;: &#34;Australia&#34;,
+  &#34;country_code&#34;: &#34;AU&#34;,
+  &#34;region&#34;: &#34;Queensland&#34;,
+  &#34;city&#34;: &#34;South Brisbane&#34;,
+  &#34;approximate&#34;: true,
+  &#34;note&#34;: &#34;approximate: reflects the ISP or registration location, not a person.&#34;
+}</pre>
+              </td>
+              <td>DNS PTR, Team Cymru DNS, Team Cymru AS Name, RDAP, ip-api.com, Shodan InternetDB</td>
+            </tr>
+          </tbody>
+        </table>
+    </section>
+
+    <section class="panel">
+      <h2>Relationships</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th style="width: 180px;">Kind</th>
+            <th>Destination</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>registered_with</strong></td>
+            <td><code>org:Example Registrar, Inc.</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>uses_nameserver</strong></td>
+            <td><code>hostname:a.iana-servers.net</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>uses_nameserver</strong></td>
+            <td><code>hostname:b.iana-servers.net</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>resolves_to</strong></td>
+            <td><code>ip:1.1.1.1</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>uses_mail_server</strong></td>
+            <td><code>hostname:mx1.example.com</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>uses_mail_server</strong></td>
+            <td><code>hostname:mx2.example.com</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>has_subdomain</strong></td>
+            <td><code>hostname:api.example.com</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>has_subdomain</strong></td>
+            <td><code>hostname:dev.example.com</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>has_subdomain</strong></td>
+            <td><code>hostname:www.example.com</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>has_subdomain</strong></td>
+            <td><code>hostname:portal.example.com</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>issued_to_org</strong></td>
+            <td><code>org:Example Org</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>issued_by</strong></td>
+            <td><code>org:Let&#39;s Encrypt</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>uses_technology</strong></td>
+            <td><code>software:nginx</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>uses_technology</strong></td>
+            <td><code>software:WordPress</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>uses_technology</strong></td>
+            <td><code>software:React</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>uses_technology</strong></td>
+            <td><code>software:jQuery</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>uses_technology</strong></td>
+            <td><code>software:Bootstrap</code></td>
+          </tr>
+          <tr>
+            <td><code>domain:example.com</code></td>
+            <td><strong>uses_technology</strong></td>
+            <td><code>software:PHP</code></td>
+          </tr>
+          <tr>
+            <td><code>ip:1.1.1.1</code></td>
+            <td><strong>has_ptr</strong></td>
+            <td><code>hostname:one.one.one.one</code></td>
+          </tr>
+          <tr>
+            <td><code>ip:1.1.1.1</code></td>
+            <td><strong>announced_by</strong></td>
+            <td><code>asn:AS13335</code></td>
+          </tr>
+          <tr>
+            <td><code>asn:AS13335</code></td>
+            <td><strong>owned_by</strong></td>
+            <td><code>org:CLOUDFLARENET, US</code></td>
+          </tr>
+          <tr>
+            <td><code>ip:1.1.1.1</code></td>
+            <td><strong>owned_by</strong></td>
+            <td><code>org:APNIC and Cloudflare DNS Resolver project</code></td>
+          </tr>
+          <tr>
+            <td><code>ip:1.1.1.1</code></td>
+            <td><strong>located_in</strong></td>
+            <td><code>location:South Brisbane, Queensland, Australia</code></td>
+          </tr>
+          <tr>
+            <td><code>ip:1.1.1.1</code></td>
+            <td><strong>associated_with</strong></td>
+            <td><code>hostname:one.one.one.one</code></td>
+          </tr>
+          <tr>
+            <td><code>ip:1.1.1.1</code></td>
+            <td><strong>observed_software</strong></td>
+            <td><code>software:cpe:/a:cloudflare:nginx</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Sources Appendix</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 220px;">Source Name</th>
+            <th>URL / Reference</th>
+            <th style="width: 220px;">Retrieved At (UTC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>RDAP</td>
+            <td>
+                <a href="https://rdap.org/domain/example.com" target="_blank" rel="noopener noreferrer">https://rdap.org/domain/example.com</a>
+            </td>
+            <td><code>2026-12-10T13:56:41.272451+00:00</code></td>
+          </tr>
+          <tr>
+            <td>DNS</td>
+            <td>
+                <code>dns://example.com</code>
+            </td>
+            <td><code>2026-12-10T13:56:41.272839+00:00</code></td>
+          </tr>
+          <tr>
+            <td>DNS</td>
+            <td>
+                <code>dns://_dmarc.example.com</code>
+            </td>
+            <td><code>2026-12-10T13:56:41.272847+00:00</code></td>
+          </tr>
+          <tr>
+            <td>crt.sh</td>
+            <td>
+                <a href="https://crt.sh/?q=%25.example.com&amp;output=json" target="_blank" rel="noopener noreferrer">https://crt.sh/?q=%25.example.com&amp;output=json</a>
+            </td>
+            <td><code>2026-12-10T13:56:41.272908+00:00</code></td>
+          </tr>
+          <tr>
+            <td>TLS Certificate</td>
+            <td>
+                <code>tls://example.com:443</code>
+            </td>
+            <td><code>2026-12-10T13:56:41.288520+00:00</code></td>
+          </tr>
+          <tr>
+            <td>Web Homepage</td>
+            <td>
+                <a href="https://example.com/" target="_blank" rel="noopener noreferrer">https://example.com/</a>
+            </td>
+            <td><code>2026-12-10T13:56:41.278264+00:00</code></td>
+          </tr>
+          <tr>
+            <td>robots.txt</td>
+            <td>
+                <a href="https://example.com/robots.txt" target="_blank" rel="noopener noreferrer">https://example.com/robots.txt</a>
+            </td>
+            <td><code>2026-12-10T13:56:41.278931+00:00</code></td>
+          </tr>
+          <tr>
+            <td>security.txt</td>
+            <td>
+                <a href="https://example.com/.well-known/security.txt" target="_blank" rel="noopener noreferrer">https://example.com/.well-known/security.txt</a>
+            </td>
+            <td><code>2026-12-10T13:56:41.278937+00:00</code></td>
+          </tr>
+          <tr>
+            <td>Wayback Machine</td>
+            <td>
+                <a href="https://web.archive.org/cdx/search/cdx?url=example.com&amp;output=json&amp;collapse=timestamp:6" target="_blank" rel="noopener noreferrer">https://web.archive.org/cdx/search/cdx?url=example.com&amp;output=json&amp;collapse=timestamp:6</a>
+            </td>
+            <td><code>2026-12-10T13:56:41.275518+00:00</code></td>
+          </tr>
+          <tr>
+            <td>DNS PTR</td>
+            <td>
+                <code>dns://1.1.1.1.in-addr.arpa</code>
+            </td>
+            <td><code>2026-12-10T13:56:41.289783+00:00</code></td>
+          </tr>
+          <tr>
+            <td>Team Cymru DNS</td>
+            <td>
+                <code>dns://1.1.1.1.origin.asn.cymru.com</code>
+            </td>
+            <td><code>2026-12-10T13:56:41.289839+00:00</code></td>
+          </tr>
+          <tr>
+            <td>Team Cymru AS Name</td>
+            <td>
+                <code>dns://AS13335.asn.cymru.com</code>
+            </td>
+            <td><code>2026-12-10T13:56:41.289847+00:00</code></td>
+          </tr>
+          <tr>
+            <td>RDAP</td>
+            <td>
+                <a href="https://rdap.org/ip/1.1.1.1" target="_blank" rel="noopener noreferrer">https://rdap.org/ip/1.1.1.1</a>
+            </td>
+            <td><code>2026-12-10T13:56:41.290363+00:00</code></td>
+          </tr>
+          <tr>
+            <td>ip-api.com</td>
+            <td>
+                <a href="http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org" target="_blank" rel="noopener noreferrer">http://ip-api.com/json/1.1.1.1?fields=status,message,country,countryCode,regionName,city,isp,org</a>
+            </td>
+            <td><code>2026-12-10T13:56:41.290683+00:00</code></td>
+          </tr>
+          <tr>
+            <td>Shodan InternetDB</td>
+            <td>
+                <a href="https://internetdb.shodan.io/1.1.1.1" target="_blank" rel="noopener noreferrer">https://internetdb.shodan.io/1.1.1.1</a>
+            </td>
+            <td><code>2026-12-10T13:56:41.290704+00:00</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="report-footer">
+      <div><strong>Authorization Notice:</strong> Use this toolkit only against targets you own or have explicit written permission to assess. Passive OSINT evidence is provided for authorized reconnaissance and defense.</div>
+      <div style="margin-top: 6px;">
+        <strong>Matching JSON Report SHA-256:</strong> <code>ba2bece8f81bc258387571d6deeca556e5ee7d35fcdc9733414fc568999a7640</code>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
